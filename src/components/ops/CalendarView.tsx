@@ -234,7 +234,8 @@ export const CalendarView = () => {
           </button>
         )}
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_1fr]">
+      {/* minmax(0,1fr), not 1fr: a long one-line title on a day (e.g. 1 Nov) must not grow the list column and squeeze the month to nothing. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         {/* On a laptop the month stays put while the day's list scrolls. */}
         <Panel
           className="lg:sticky lg:top-20 lg:self-start"
