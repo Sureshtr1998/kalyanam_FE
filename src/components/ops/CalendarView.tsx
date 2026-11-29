@@ -38,6 +38,7 @@ const DOT: Record<ModuleId, string> = {
   seo: "bg-chart-4",
   dev: "bg-deep",
   tools: "bg-muted-foreground",
+  brain: "bg-chart-2",
 };
 
 const istDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });

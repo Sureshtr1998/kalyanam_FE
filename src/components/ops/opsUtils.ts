@@ -6,7 +6,7 @@ import { errorMessage } from "@/lib/errors";
 /* --------------------------------- types --------------------------------- */
 
 export type Mode = "off" | "shadow" | "live";
-export type ModuleId = "ads" | "organic" | "support" | "comments" | "seo" | "dev" | "tools";
+export type ModuleId = "ads" | "organic" | "support" | "comments" | "seo" | "dev" | "tools" | "brain";
 export type ActionStatus = "scheduled" | "needs_you" | "idea" | "shadow" | "running" | "done" | "cancelled" | "failed" | "info";
 
 export interface OpsAction {
@@ -134,6 +134,7 @@ export const MODULE_LABEL: Record<ModuleId, string> = {
   seo: "SEO",
   dev: "Developer",
   tools: "Tools",
+  brain: "Learning system",
 };
 
 /** "in 7 h", "in 3 d", "5 min ago". */

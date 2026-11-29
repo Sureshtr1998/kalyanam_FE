@@ -5,7 +5,8 @@
  *  - organic posts: ?p=<code> (e.g. fkn1127 = Facebook, Kannada, 27 Nov;
  *    "bio" = Instagram bio link), recorded as utm_medium "organic";
  *  - otherwise a Facebook or Instagram click (fbclid or referrer) as
- *    "social", only when nothing better is remembered.
+ *    "social", or a search engine (Google, Bing...) as "seo", only when
+ *    nothing better is remembered.
  * At sign-up this goes to the server with Meta's browser cookies, so the
  * server can report the sign-up to Meta's Conversions API and save where the
  * member came from.
@@ -65,7 +66,10 @@ export const captureAttribution = () => {
         }
       })();
       const social = /instagram\.com$/.test(ref) ? "instagram" : /facebook\.com$|fb\.com$/.test(ref) || fbclid ? "facebook" : null;
+      // A search engine (blog and language pages): "seo", so the learning system can tell what SEO brings.
+      const search = /(^|\.)google\.[a-z.]+$/.test(ref) ? "google" : /(^|\.)bing\.com$/.test(ref) ? "bing" : /duckduckgo\.com$|search\.yahoo\.com$|yandex\./.test(ref) ? ref.split(".").slice(-2, -1)[0] : null;
       if (social && !read()) found = { utmSource: social, utmMedium: "social", fbclid, landing, at: Date.now() };
+      else if (search && !read()) found = { utmSource: search, utmMedium: "seo", landing, at: Date.now() };
     }
     if (found) localStorage.setItem(KEY, JSON.stringify(found));
   } catch {

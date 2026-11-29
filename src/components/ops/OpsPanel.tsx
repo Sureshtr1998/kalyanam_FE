@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrainCircuit, CalendarDays, Code2, Cog, Gauge, History, Inbox, Megaphone, RefreshCw, Search, Sprout, Wrench } from "lucide-react";
+import { Brain, BrainCircuit, CalendarDays, Code2, Cog, Gauge, History, Inbox, Megaphone, RefreshCw, Search, Sprout, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -15,11 +15,13 @@ import { DevView } from "./DevView";
 import { SettingsView } from "./SettingsView";
 import { ActivityView } from "./ActivityView";
 import { AlgorithmView } from "./AlgorithmView";
+import { BrainView } from "./BrainView";
 
-type View = "today" | "activity" | "calendar" | "ads" | "algorithm" | "inbox" | "organic" | "seo" | "tools" | "dev" | "settings";
+type View = "today" | "brain" | "activity" | "calendar" | "ads" | "algorithm" | "inbox" | "organic" | "seo" | "tools" | "dev" | "settings";
 
 const VIEWS: { id: View; label: string; icon: typeof Gauge; module?: ModuleId }[] = [
   { id: "today", label: "Today", icon: Gauge },
+  { id: "brain", label: "Brain", icon: Brain },
   { id: "activity", label: "Activity", icon: History },
   { id: "calendar", label: "Calendar", icon: CalendarDays },
   { id: "ads", label: "Ads", icon: Megaphone, module: "ads" },
@@ -124,6 +126,7 @@ export const OpsPanel = () => {
           {view === "calendar" && <CalendarView />}
           {view === "ads" && <AdsView />}
           {view === "algorithm" && <AlgorithmView />}
+          {view === "brain" && <BrainView />}
           {view === "inbox" && <InboxView />}
           {view === "organic" && <OrganicView />}
           {view === "seo" && <SeoView />}
