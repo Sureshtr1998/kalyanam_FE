@@ -186,12 +186,18 @@ const Frame = ({
 }) => {
   const a = area(module);
   return (
-    <DialogContent className={cn("gap-0 overflow-hidden rounded-3xl p-0", wide ? "sm:max-w-3xl" : "sm:max-w-xl")}>
-      <div className="border-b border-border bg-gradient-to-b from-secondary/60 to-background px-5 pt-5 pb-4 sm:px-6">
+    // A column that always fits the screen: the header and the action bar stay put, only the middle scrolls.
+    <DialogContent
+      className={cn(
+        "flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:max-h-[calc(100dvh-3rem)]",
+        wide ? "sm:max-w-3xl" : "sm:max-w-xl"
+      )}
+    >
+      <div className="shrink-0 border-b border-border bg-gradient-to-b from-secondary/60 to-background px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
         <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", a.tint)}>
           <a.icon className="size-3.5" /> {a.label}
         </span>
-        <DialogTitle className="mt-2 pr-8 font-display text-2xl leading-tight font-bold">{title}</DialogTitle>
+        <DialogTitle className="mt-2 line-clamp-2 pr-8 font-display text-xl leading-tight font-bold sm:text-2xl">{title}</DialogTitle>
         <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
           <span className="flex items-center gap-1.5">
             <CalendarClock className="size-4" /> {meta}
@@ -199,8 +205,12 @@ const Frame = ({
           <Chip status={status} />
         </DialogDescription>
       </div>
-      <div className="max-h-[65dvh] space-y-4 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
-      {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-muted/30 px-5 py-3 sm:px-6">{footer}</div>}
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">{children}</div>
+      {footer && (
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border bg-muted/40 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+          {footer}
+        </div>
+      )}
     </DialogContent>
   );
 };
@@ -275,7 +285,8 @@ const ActionPreview = ({ action: a, onClose, onChanged }: { action: PreviewActio
         )}
         {field && a.status !== "idea" && (
           <Button size="sm" disabled={!!busy} onClick={() => act("send", () => post(`/manage/ops/actions/${a._id}/run`), true)}>
-            {busy === "send" ? <Loader2 className="animate-spin" /> : <Send />} Send now
+            {busy === "send" ? <Loader2 className="animate-spin" /> : <Send />}{" "}
+            {a.type === "support.verify" ? "Verify & send now" : a.type === "support.profile_change" ? "Change & send now" : "Send now"}
           </Button>
         )}
       </>
