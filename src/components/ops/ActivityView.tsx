@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import api from "@/utils/api";
-import { cn } from "@/lib/utils";
 import { errorMessage } from "@/lib/errors";
-import { ActionCard, Empty, ErrorNote, Panel } from "./shared";
+import { ActionCard, ErrorNote, Panel } from "./shared";
 import { MODULE_LABEL, when, type ActionStatus, type ModuleId, type OpsAction } from "./opsUtils";
 
 interface ActivityPage {
@@ -13,55 +12,43 @@ interface ActivityPage {
   total: number;
   page: number;
   pages: number;
-  byStatus: Partial<Record<ActionStatus, number>>;
 }
 
-const STATUSES: { id: ActionStatus; label: string }[] = [
-  { id: "done", label: "Done" },
-  { id: "scheduled", label: "Scheduled" },
-  { id: "needs_you", label: "Needs you" },
-  { id: "failed", label: "Failed" },
-  { id: "idea", label: "Ideas" },
-  { id: "info", label: "Alerts" },
+interface Filters {
+  module: ModuleId | "";
+  from: string;
+  to: string;
+  q: string;
+}
+
+/** History in the order that helps decide what to look at: coming up, done, alerts, then cancelled (folded). */
+const SECTIONS: { id: string; title: string; sub: string; statuses: ActionStatus[]; sort?: "next"; folded?: boolean }[] = [
+  { id: "next", title: "Coming up", sub: "What the agent will do next, soonest first.", statuses: ["scheduled", "running", "shadow"], sort: "next" },
+  { id: "done", title: "Done", sub: "Newest first.", statuses: ["done"] },
+  { id: "other", title: "Needs you, failures and alerts", sub: "Newest first.", statuses: ["needs_you", "failed", "info", "idea"] },
+  { id: "cancelled", title: "Cancelled", sub: "Cancelled or undone, newest first.", statuses: ["cancelled"], folded: true },
 ];
-/** Shown unless cancelled ones are asked for: cancelled and undone things live behind their own button. */
-const NOT_CANCELLED: ActionStatus[] = ["done", "scheduled", "running", "needs_you", "failed", "shadow", "idea", "info"];
 
 const selectCls = "h-9 rounded-md border border-input bg-card px-2 text-sm";
 
-/**
- * The complete history of everything the agent did, planned or proposed,
- * newest first. Filter by section, status, dates and text (names, emails,
- * member IDs); "Load more" pages back through all of it.
- */
-export const ActivityView = () => {
-  const [module, setModule] = useState<ModuleId | "">("");
-  const [statuses, setStatuses] = useState<ActionStatus[]>([]);
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [text, setText] = useState("");
-  const [q, setQ] = useState("");
+/** One section: its own list, count and "Load more". A folded section shows its count and lists only when opened. */
+const Section = ({ section, filters }: { section: (typeof SECTIONS)[number]; filters: Filters }) => {
+  const [open, setOpen] = useState(!section.folded);
   const [data, setData] = useState<ActivityPage | null>(null);
   const [items, setItems] = useState<OpsAction[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Search waits for a pause in typing.
-  useEffect(() => {
-    const id = window.setTimeout(() => setQ(text.trim()), 350);
-    return () => window.clearTimeout(id);
-  }, [text]);
-
   const load = useCallback(
     (page = 1) => {
       setLoading(true);
       setError(null);
-      const params: Record<string, string | number> = { page, limit: 30 };
-      if (module) params.module = module;
-      params.status = (statuses.length ? statuses : NOT_CANCELLED).join(",");
-      if (from) params.from = from;
-      if (to) params.to = to;
-      if (q) params.q = q;
+      const params: Record<string, string | number> = { page, limit: 20, status: section.statuses.join(",") };
+      if (section.sort) params.sort = section.sort;
+      if (filters.module) params.module = filters.module;
+      if (filters.from) params.from = filters.from;
+      if (filters.to) params.to = filters.to;
+      if (filters.q) params.q = filters.q;
       api
         .get<ActivityPage>("/manage/ops/activity", { params })
         .then((r) => {
@@ -71,33 +58,102 @@ export const ActivityView = () => {
         .catch((e) => setError(errorMessage(e)))
         .finally(() => setLoading(false));
     },
-    [module, statuses, from, to, q]
+    [section, filters]
   );
 
   useEffect(() => load(1), [load]);
 
-  const toggle = (s: ActionStatus) => setStatuses((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur.filter((x) => x !== "cancelled"), s]));
-  const filtered = !!(module || statuses.length || from || to || q);
+  const body = (
+    <div className="space-y-3">
+      {error && <ErrorNote>{error}</ErrorNote>}
+      {!loading && data && !items.length && <p className="px-1 text-sm text-muted-foreground">Nothing here.</p>}
+      {items.map((a) => (
+        <div key={a._id}>
+          <ActionCard action={a} onChanged={() => load(1)} />
+          <p className="mt-1 px-2 text-[11px] text-muted-foreground">
+            {section.sort === "next" && a.runAt ? `Runs ${when(a.runAt)}` : `Created ${when(a.createdAt)}`}
+            {a.ranAt ? ` · ran ${when(a.ranAt)}` : ""}
+            {a.decidedBy ? ` · by ${a.decidedBy === "agent" ? "the agent" : a.decidedBy}` : ""}
+          </p>
+        </div>
+      ))}
+      {data && data.page < data.pages && (
+        <div className="flex justify-center">
+          <Button variant="outline" size="sm" disabled={loading} onClick={() => load(data.page + 1)}>
+            {loading ? <Loader2 className="animate-spin" /> : null} Load more ({data.total - items.length} more)
+          </Button>
+        </div>
+      )}
+      {loading && !items.length && <p className="text-center text-sm text-muted-foreground">Loading…</p>}
+    </div>
+  );
+
+  const heading = (
+    <span>
+      <span className="font-display text-lg font-bold">{section.title}</span>
+      <span className="ml-2 text-sm text-muted-foreground">{data ? data.total : "…"}</span>
+      <span className="block text-xs font-normal text-muted-foreground">{section.sub}</span>
+    </span>
+  );
+
+  if (section.folded) {
+    return (
+      <details className="rounded-2xl border border-dashed border-border p-4" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+        <summary className="cursor-pointer">{heading}</summary>
+        {open && <div className="mt-3">{body}</div>}
+      </details>
+    );
+  }
+  return (
+    <section className="space-y-3">
+      <h3>{heading}</h3>
+      {body}
+    </section>
+  );
+};
+
+/**
+ * Everything the agent did or will do, in sections: Coming up (soonest
+ * first), Done, Needs you / failures / alerts, and Cancelled (folded, last).
+ * One search and filter set applies to all of them.
+ */
+export const ActivityView = () => {
+  const [module, setModule] = useState<ModuleId | "">("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [text, setText] = useState("");
+  const [q, setQ] = useState("");
+
+  // Search waits for a pause in typing.
+  useEffect(() => {
+    const id = window.setTimeout(() => setQ(text.trim()), 350);
+    return () => window.clearTimeout(id);
+  }, [text]);
+
+  // One stable object per filter change, so each section reloads once (not on every render).
+  const filters = useMemo<Filters>(() => ({ module, from, to, q }), [module, from, to, q]);
+  const filtered = !!(module || from || to || q);
   const clear = () => {
     setModule("");
-    setStatuses([]);
     setFrom("");
     setTo("");
     setText("");
   };
 
   return (
-    <div className="space-y-4">
-      <Panel title="History" sub="Everything the agent did or has planned, newest first. Cancelled things are kept separately.">
+    <div className="space-y-5">
+      <Panel title="History" sub="What's coming up first, then what's done; cancelled things are folded away at the end.">
         <div className="relative">
           <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search names, emails, member IDs, topics…" value={text} onChange={(e) => setText(e.target.value)} />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <select className={selectCls} value={module} onChange={(e) => setModule(e.target.value as ModuleId | "")} aria-label="Section">
-            <option value="">All sections</option>
+          <select className={selectCls} value={module} onChange={(e) => setModule(e.target.value as ModuleId | "")} aria-label="Area">
+            <option value="">All areas</option>
             {(Object.keys(MODULE_LABEL) as ModuleId[]).map((m) => (
-              <option key={m} value={m}>{MODULE_LABEL[m]}</option>
+              <option key={m} value={m}>
+                {MODULE_LABEL[m]}
+              </option>
             ))}
           </select>
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -107,65 +163,16 @@ export const ActivityView = () => {
             To <input type="date" className={selectCls} value={to} onChange={(e) => setTo(e.target.value)} />
           </label>
           {filtered && (
-            <Button size="sm" variant="ghost" onClick={clear}><X /> Clear</Button>
+            <Button size="sm" variant="ghost" onClick={clear}>
+              <X /> Clear
+            </Button>
           )}
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {STATUSES.map((s) => {
-            const on = statuses.includes(s.id);
-            const n = data?.byStatus?.[s.id];
-            return (
-              <button
-                key={s.id}
-                onClick={() => toggle(s.id)}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                  on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:bg-accent"
-                )}
-              >
-                {s.label}{n != null && !on ? ` · ${n}` : ""}
-              </button>
-            );
-          })}
-          <button
-            onClick={() => setStatuses((cur) => (cur.includes("cancelled") ? [] : ["cancelled"]))}
-            className={cn(
-              "ml-auto rounded-full border border-dashed px-3 py-1 text-xs transition-colors",
-              statuses.includes("cancelled") ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:bg-accent"
-            )}
-          >
-            {statuses.includes("cancelled") ? "Hide cancelled" : `Show cancelled${data?.byStatus?.cancelled != null ? ` · ${data.byStatus.cancelled}` : ""}`}
-          </button>
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          {data ? `${data.total} item${data.total === 1 ? "" : "s"}${filtered ? " match" : " in total"}` : ""}
-        </p>
       </Panel>
 
-      {error && <ErrorNote>{error}</ErrorNote>}
-      {!loading && data && items.length === 0 && <Empty>Nothing matches these filters.</Empty>}
-
-      <div className="space-y-3">
-        {items.map((a) => (
-          <div key={a._id}>
-            <ActionCard action={a} onChanged={() => load(1)} />
-            <p className="mt-1 px-2 text-[11px] text-muted-foreground">
-              Created {when(a.createdAt)}
-              {a.ranAt ? ` · ran ${when(a.ranAt)}` : ""}
-              {a.decidedBy ? ` · by ${a.decidedBy === "agent" ? "the agent" : a.decidedBy}` : ""}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {data && data.page < data.pages && (
-        <div className="flex justify-center">
-          <Button variant="outline" disabled={loading} onClick={() => load(data.page + 1)}>
-            {loading ? <Loader2 className="animate-spin" /> : null} Load more ({data.total - items.length} older)
-          </Button>
-        </div>
-      )}
-      {loading && !items.length && <p className="text-center text-sm text-muted-foreground">Loading…</p>}
+      {SECTIONS.map((s) => (
+        <Section key={s.id} section={s} filters={filters} />
+      ))}
     </div>
   );
 };

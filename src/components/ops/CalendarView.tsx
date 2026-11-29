@@ -82,7 +82,9 @@ export const CalendarView = () => {
   // What's done or coming up comes first, in time order; cancelled things are folded away at the bottom.
   const allDayActions = (data?.actions ?? []).filter((a) => a.runAt && istDay(a.runAt) === selected).sort((x, y) => Date.parse(x.runAt!) - Date.parse(y.runAt!));
   const allDayPosts = (data?.posts ?? []).filter((p) => istDay(p.publishAt) === selected).sort((x, y) => Date.parse(x.publishAt) - Date.parse(y.publishAt));
-  const dayActions = allDayActions.filter((a) => a.status !== "cancelled");
+  // Coming up first (soonest first), then done and the rest.
+  const upcoming = (a: OpsAction) => ["scheduled", "running", "shadow", "needs_you"].includes(a.status);
+  const dayActions = allDayActions.filter((a) => a.status !== "cancelled").sort((x, y) => Number(upcoming(y)) - Number(upcoming(x)));
   const dayPosts = allDayPosts.filter((p) => p.status !== "cancelled");
   const cancelledActions = allDayActions.filter((a) => a.status === "cancelled");
   const cancelledPosts = allDayPosts.filter((p) => p.status === "cancelled");

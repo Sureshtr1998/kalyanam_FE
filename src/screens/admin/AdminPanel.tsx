@@ -38,6 +38,7 @@ import { MemberReferrals } from "@/components/staff/MemberReferrals";
 import { AdSpend } from "@/components/staff/AdSpend";
 import { Backups } from "@/components/staff/Backups";
 import { OpsPanel } from "@/components/ops/OpsPanel";
+import { MoneyOverview } from "@/components/ops/MoneyOverview";
 import { useUser } from "@/context/UserContext";
 import api from "@/utils/api";
 import { cn } from "@/lib/utils";
@@ -140,6 +141,7 @@ const Overview = ({ summary }: { summary: Summary | null }) => {
     <div className="space-y-6">
       <PeriodReport refreshKey={summary} />
       <AdSpend />
+      <MoneyOverview />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Members" value={m.total} hint={`${m.female} brides · ${m.male} grooms`} accent />
         <Stat label="New this week" value={m.new7} hint={`${m.new30} in 30 days`} />

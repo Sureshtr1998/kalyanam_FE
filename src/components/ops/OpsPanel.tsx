@@ -1,34 +1,29 @@
 import { useEffect, useState } from "react";
-import { Brain, CalendarDays, Code2, Cog, Gauge, History, Inbox, Megaphone, RefreshCw, Search, Sprout, Wrench } from "lucide-react";
+import { Brain, CalendarDays, Code2, Gauge, Inbox, Megaphone, RefreshCw, Search, Sprout, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ErrorNote, ModePill } from "./shared";
 import { useOps, type ModuleId, type Overview } from "./opsUtils";
-import { TodayView } from "./TodayView";
-import { CalendarView } from "./CalendarView";
+import { HomeView } from "./HomeView";
 import { AdsView } from "./AdsView";
 import { InboxView } from "./InboxView";
 import { OrganicView, SeoView } from "./GrowView";
 import { ToolsView } from "./ToolsView";
 import { DevView } from "./DevView";
-import { SettingsView } from "./SettingsView";
-import { ActivityView } from "./ActivityView";
 import { BrainView } from "./BrainView";
 
-type View = "today" | "brain" | "calendar" | "ads" | "inbox" | "organic" | "seo" | "tools" | "dev" | "settings";
+type View = "calendar" | "brain" | "ads" | "inbox" | "organic" | "seo" | "tools" | "dev";
 
 const VIEWS: { id: View; label: string; icon: typeof Gauge; module?: ModuleId }[] = [
-  { id: "today", label: "Today", icon: Gauge },
-  { id: "brain", label: "Brain", icon: Brain },
   { id: "calendar", label: "Calendar", icon: CalendarDays },
+  { id: "brain", label: "Brain", icon: Brain },
   { id: "ads", label: "Ads", icon: Megaphone, module: "ads" },
   { id: "inbox", label: "Inbox", icon: Inbox, module: "support" },
   { id: "organic", label: "Organic", icon: Sprout, module: "organic" },
   { id: "seo", label: "SEO", icon: Search, module: "seo" },
   { id: "tools", label: "Tools", icon: Wrench, module: "tools" },
   { id: "dev", label: "Developer", icon: Code2, module: "dev" },
-  { id: "settings", label: "Settings", icon: Cog },
 ];
 
 const remember = (v: View) => {
@@ -41,9 +36,10 @@ const remember = (v: View) => {
 const recalled = (): View => {
   try {
     const v = localStorage.getItem("ops:view") as View | null;
-    return v && VIEWS.some((x) => x.id === v) ? v : "today";
+    // Today and Settings were merged into Calendar (29 Nov 2026).
+    return v && VIEWS.some((x) => x.id === v) ? v : "calendar";
   } catch {
-    return "today";
+    return "calendar";
   }
 };
 
@@ -55,8 +51,6 @@ const recalled = (): View => {
 export const OpsPanel = () => {
   const { data, error, loading, reload } = useOps<Overview>("/manage/ops/overview");
   const [view, setView] = useState<View>(recalled);
-  // Calendar holds the history too (Activity was merged into it); "See all activity" opens it there.
-  const [calendarTab, setCalendarTab] = useState<"calendar" | "history">("calendar");
 
   // Keep the Today feed fresh while the tab is open.
   useEffect(() => {
@@ -78,7 +72,7 @@ export const OpsPanel = () => {
       <div className="sticky top-0 z-20 -mx-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border">
         <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none]" aria-label="Ops sections">
           {VIEWS.map((v) => {
-            const badge = v.id === "today" ? needs : v.id === "inbox" ? inboxNeeds : 0;
+            const badge = v.id === "calendar" ? needs : v.id === "inbox" ? inboxNeeds : 0;
             return (
               <button
                 key={v.id}
@@ -120,39 +114,7 @@ export const OpsPanel = () => {
 
       {data && (
         <>
-          {view === "today" && (
-            <TodayView
-              overview={data}
-              reload={reload}
-              onOpenActivity={() => {
-                setCalendarTab("history");
-                go("calendar");
-              }}
-            />
-          )}
-          {view === "calendar" && (
-            <div className="space-y-3">
-              <div className="inline-flex rounded-xl border border-border p-0.5" role="tablist" aria-label="Calendar or history">
-                {(
-                  [
-                    ["calendar", "Calendar", CalendarDays],
-                    ["history", "History", History],
-                  ] as const
-                ).map(([id, label, Icon]) => (
-                  <button
-                    key={id}
-                    role="tab"
-                    aria-selected={calendarTab === id}
-                    onClick={() => setCalendarTab(id)}
-                    className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium", calendarTab === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}
-                  >
-                    <Icon className="size-4" /> {label}
-                  </button>
-                ))}
-              </div>
-              {calendarTab === "calendar" ? <CalendarView /> : <ActivityView />}
-            </div>
-          )}
+          {view === "calendar" && <HomeView overview={data} reload={reload} />}
           {view === "ads" && <AdsView />}
           {view === "brain" && <BrainView />}
           {view === "inbox" && <InboxView />}
@@ -160,7 +122,6 @@ export const OpsPanel = () => {
           {view === "seo" && <SeoView />}
           {view === "tools" && <ToolsView />}
           {view === "dev" && <DevView />}
-          {view === "settings" && <SettingsView overview={data} reload={reload} />}
         </>
       )}
     </div>
