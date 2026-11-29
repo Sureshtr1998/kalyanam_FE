@@ -2,6 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Empty, ErrorNote, Kpi, Panel } from "./shared";
 import { relative, useOps } from "./opsUtils";
+import { AlgorithmView } from "./AlgorithmView";
 
 interface Accuracy {
   n: number;
@@ -239,6 +240,18 @@ export const BrainView = () => {
           <Empty>The first predictions come with Monday's plans.</Empty>
         )}
       </Panel>
+
+      <details className="group rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <summary className="cursor-pointer text-sm font-semibold">
+          Rule engine (the old Algorithm page)
+          <span className="block text-xs font-normal text-muted-foreground">
+            The fixed rules that set ad budgets until the learning system takes over, and still run the brake and ad batches. Its monthly review tunes them.
+          </span>
+        </summary>
+        <div className="mt-4">
+          <AlgorithmView />
+        </div>
+      </details>
     </div>
   );
 };

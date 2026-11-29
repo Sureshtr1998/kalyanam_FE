@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { CheckCircle2, Circle, Loader2, MessageCircle, Play, Power, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Panel } from "./shared";
-import { MODULE_LABEL, inr, post, relative, type AdsSettings, type Mode, type ModuleId, type Overview } from "./opsUtils";
+import { MODULE_LABEL, inr, post, relative, type Mode, type ModuleId, type Overview } from "./opsUtils";
 
 const CONNECTIONS: { key: keyof Overview["connections"]; label: string; how: string }[] = [
   { key: "claude", label: "Claude API", how: "ANTHROPIC_API_KEY on the backend (Vercel → Settings → Environment Variables)." },
@@ -62,7 +61,6 @@ const TASK_LABEL: Record<string, string> = {
 export const SettingsView = ({ overview, reload }: { overview: Overview; reload: () => void }) => {
   const auto = overview.automation;
   const [limits, setLimits] = useState(overview.limits);
-  const [ads, setAds] = useState<AdsSettings | undefined>(overview.ads);
   const [brief, setBrief] = useState(overview.brief);
   const [busy, setBusy] = useState<string | null>(null);
   const alerts = overview.alerts;
@@ -260,7 +258,7 @@ export const SettingsView = ({ overview, reload }: { overview: Overview; reload:
 
       <Panel
         title="Budget"
-        sub="The only money numbers that are yours. Everything else (raises, cuts, moving money between languages, ramp-up of newer languages, new ads, the losing line, step sizes) the agent decides, and the algorithm review tunes it; see Ops → Algorithm. Organic posts run by themselves."
+        sub="The only money numbers that are yours. Everything else (raises, cuts, moving money between languages, ramp-up of newer languages, new ads, the losing line, step sizes) the agent and its learning system decide; see Ops → Brain. Organic posts run by themselves."
       >
         <div className="space-y-2">
           <div className="grid gap-2 sm:grid-cols-2">
@@ -279,22 +277,15 @@ export const SettingsView = ({ overview, reload }: { overview: Overview; reload:
               </span>
             </label>
           </div>
-          {ads && (
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border px-3 py-2">
-              <Checkbox className="mt-0.5" checked={ads.autoCeiling !== false} onCheckedChange={(v) => setAds({ ...ads, autoCeiling: v === true })} />
-              <span className="text-sm">
-                <b>Raise the ceiling by itself</b>
-                <span className="block text-xs text-muted-foreground">When budgets reach 90% of the ceiling and the ads earn their target return over 14 days: +25%, with a WhatsApp. Turn off to stop at a fixed number.</span>
-              </span>
-            </label>
-          )}
+          <p className="text-xs text-muted-foreground">
+            The ceiling raises itself: when budgets reach 90% of it and the ads earn their target return over 14 days, it goes up 25% (you get a WhatsApp).
+          </p>
           <Button
             size="sm"
             disabled={!!busy}
             onClick={() =>
               act("budget", async () => {
                 await post("/manage/ops/config", { limits: { maxDailySpend: limits.maxDailySpend, claudeMonthlyUsd: limits.claudeMonthlyUsd } });
-                if (ads) await post("/manage/ops/config", { ads: { autoCeiling: ads.autoCeiling !== false } });
               })
             }
           >

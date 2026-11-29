@@ -37,7 +37,6 @@ import { inr, type BrokerInfo, type Summary } from "@/components/staff/staffType
 import { SignupBars, Stat } from "@/components/staff/StaffStats";
 import { PricingLevels } from "@/components/staff/PricingLevels";
 import { AutoVerifySetting } from "@/components/staff/AutoVerifySetting";
-import { AbandonedCheckouts } from "@/components/staff/AbandonedCheckouts";
 import { MemberReferrals } from "@/components/staff/MemberReferrals";
 import { AdSpend } from "@/components/staff/AdSpend";
 import { Backups } from "@/components/staff/Backups";
@@ -450,7 +449,8 @@ const AdminPanel = () => {
   const { user, loaded } = useUser();
   // ?tab=ops opens a tab directly (e.g. a phone home-screen bookmark to the Ops panel).
   const [params] = useSearchParams();
-  const [tab, setTab] = useState(() => params.get("tab") || "overview");
+  // Unpaid sign-ups are reminded automatically (Ops → Settings → Reminders), so the Abandoned tab is gone (29 Nov 2026).
+  const [tab, setTab] = useState(() => (params.get("tab") === "abandoned" ? "overview" : params.get("tab") || "overview"));
   const [summary, setSummary] = useState<Summary | null>(null);
   const [referralFilter, setReferralFilter] = useState<string | undefined>();
 
@@ -491,7 +491,6 @@ const AdminPanel = () => {
             ["partners", `Partners${summary?.brokers?.pending ? ` (${summary.brokers.pending} new)` : ""}`],
             ["referrals", "Referrals"],
             ["payments", "Payments"],
-            ["abandoned", "Abandoned"],
             ["pricing", `Pricing${summary?.pricingLevel ? ` · L${summary.pricingLevel}` : ""}`],
             ["backups", "Backups"],
           ].map(([v, label]) => (
@@ -530,9 +529,6 @@ const AdminPanel = () => {
         </TabsContent>
         <TabsContent value="payments">
           <Payments />
-        </TabsContent>
-        <TabsContent value="abandoned">
-          <AbandonedCheckouts />
         </TabsContent>
         <TabsContent value="pricing">
           <PricingLevels onChanged={loadSummary} />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Brain, BrainCircuit, CalendarDays, Code2, Cog, Gauge, History, Inbox, Megaphone, RefreshCw, Search, Sprout, Wrench } from "lucide-react";
+import { Brain, CalendarDays, Code2, Cog, Gauge, History, Inbox, Megaphone, RefreshCw, Search, Sprout, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -14,18 +14,15 @@ import { ToolsView } from "./ToolsView";
 import { DevView } from "./DevView";
 import { SettingsView } from "./SettingsView";
 import { ActivityView } from "./ActivityView";
-import { AlgorithmView } from "./AlgorithmView";
 import { BrainView } from "./BrainView";
 
-type View = "today" | "brain" | "activity" | "calendar" | "ads" | "algorithm" | "inbox" | "organic" | "seo" | "tools" | "dev" | "settings";
+type View = "today" | "brain" | "calendar" | "ads" | "inbox" | "organic" | "seo" | "tools" | "dev" | "settings";
 
 const VIEWS: { id: View; label: string; icon: typeof Gauge; module?: ModuleId }[] = [
   { id: "today", label: "Today", icon: Gauge },
   { id: "brain", label: "Brain", icon: Brain },
-  { id: "activity", label: "Activity", icon: History },
   { id: "calendar", label: "Calendar", icon: CalendarDays },
   { id: "ads", label: "Ads", icon: Megaphone, module: "ads" },
-  { id: "algorithm", label: "Algorithm", icon: BrainCircuit, module: "ads" },
   { id: "inbox", label: "Inbox", icon: Inbox, module: "support" },
   { id: "organic", label: "Organic", icon: Sprout, module: "organic" },
   { id: "seo", label: "SEO", icon: Search, module: "seo" },
@@ -58,6 +55,8 @@ const recalled = (): View => {
 export const OpsPanel = () => {
   const { data, error, loading, reload } = useOps<Overview>("/manage/ops/overview");
   const [view, setView] = useState<View>(recalled);
+  // Calendar holds the history too (Activity was merged into it); "See all activity" opens it there.
+  const [calendarTab, setCalendarTab] = useState<"calendar" | "history">("calendar");
 
   // Keep the Today feed fresh while the tab is open.
   useEffect(() => {
@@ -121,11 +120,40 @@ export const OpsPanel = () => {
 
       {data && (
         <>
-          {view === "today" && <TodayView overview={data} reload={reload} onOpenActivity={() => go("activity")} />}
-          {view === "activity" && <ActivityView />}
-          {view === "calendar" && <CalendarView />}
+          {view === "today" && (
+            <TodayView
+              overview={data}
+              reload={reload}
+              onOpenActivity={() => {
+                setCalendarTab("history");
+                go("calendar");
+              }}
+            />
+          )}
+          {view === "calendar" && (
+            <div className="space-y-3">
+              <div className="inline-flex rounded-xl border border-border p-0.5" role="tablist" aria-label="Calendar or history">
+                {(
+                  [
+                    ["calendar", "Calendar", CalendarDays],
+                    ["history", "History", History],
+                  ] as const
+                ).map(([id, label, Icon]) => (
+                  <button
+                    key={id}
+                    role="tab"
+                    aria-selected={calendarTab === id}
+                    onClick={() => setCalendarTab(id)}
+                    className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium", calendarTab === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}
+                  >
+                    <Icon className="size-4" /> {label}
+                  </button>
+                ))}
+              </div>
+              {calendarTab === "calendar" ? <CalendarView /> : <ActivityView />}
+            </div>
+          )}
           {view === "ads" && <AdsView />}
-          {view === "algorithm" && <AlgorithmView />}
           {view === "brain" && <BrainView />}
           {view === "inbox" && <InboxView />}
           {view === "organic" && <OrganicView />}
