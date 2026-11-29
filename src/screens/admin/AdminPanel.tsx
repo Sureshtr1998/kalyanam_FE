@@ -413,7 +413,7 @@ const AdminPanel = () => {
             ["overview", "Overview"],
             ["members", "Members"],
             ["partners", `Referrals${summary?.brokers?.pending ? ` (${summary.brokers.pending} new partners)` : ""}`],
-            ["settings", "Settings"],
+            ["settings", "Business"],
           ].map(([v, label]) => (
             <TabsTrigger key={v} value={v} className="px-4 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               {label}

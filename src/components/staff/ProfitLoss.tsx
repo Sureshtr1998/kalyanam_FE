@@ -268,7 +268,7 @@ const downloadCsv = (data: PnlResponse) => {
   URL.revokeObjectURL(url);
 };
 
-/** Profit & loss over an Indian financial year, month by month (admin Settings). */
+/** Profit & loss over an Indian financial year, month by month (admin Business tab). */
 export const ProfitLoss = () => {
   const [fy, setFy] = useState<number | null>(null);
   const [data, setData] = useState<PnlResponse | null>(null);
