@@ -1,19 +1,20 @@
 import { useState } from "react";
-import { CalendarDays, History, Loader2, Power, X } from "lucide-react";
+import { Brain, CalendarDays, History, Loader2, Power, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ActionCard } from "./shared";
 import { CalendarView } from "./CalendarView";
 import { ActivityView } from "./ActivityView";
+import { BrainView } from "./BrainView";
 import { post, type Overview } from "./opsUtils";
 
 /**
- * Ops → Calendar, the agent's home (Today and Settings were merged in here,
- * 29 Nov 2026): whether the agent is running, anything that needs the owner,
- * fresh alerts, then the calendar and the history.
+ * The agent's home (everything was merged in here, 29 Nov 2026): whether it's
+ * running, anything that needs the owner, fresh alerts, then the calendar,
+ * the history and how it's learning.
  */
 export const HomeView = ({ overview, reload }: { overview: Overview; reload: () => void }) => {
-  const [tab, setTab] = useState<"calendar" | "history">("calendar");
+  const [tab, setTab] = useState<"calendar" | "history" | "learning">("calendar");
   const [busy, setBusy] = useState(false);
   const auto = overview.automation;
   const feed = overview.feed;
@@ -82,11 +83,12 @@ export const HomeView = ({ overview, reload }: { overview: Overview; reload: () 
         </div>
       )}
 
-      <div className="inline-flex rounded-xl border border-border p-0.5" role="tablist" aria-label="Calendar or history">
+      <div className="inline-flex rounded-xl border border-border p-0.5" role="tablist" aria-label="Calendar, history or learning">
         {(
           [
             ["calendar", "Calendar", CalendarDays],
             ["history", "History", History],
+            ["learning", "How it's learning", Brain],
           ] as const
         ).map(([id, label, Icon]) => (
           <button
@@ -100,7 +102,7 @@ export const HomeView = ({ overview, reload }: { overview: Overview; reload: () 
           </button>
         ))}
       </div>
-      {tab === "calendar" ? <CalendarView /> : <ActivityView />}
+      {tab === "calendar" ? <CalendarView /> : tab === "history" ? <ActivityView /> : <BrainView />}
     </div>
   );
 };

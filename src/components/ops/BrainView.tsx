@@ -1,11 +1,8 @@
-import { useEffect, useState } from "react";
 import { Megaphone, Search, Sparkles, Sprout } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Empty, ErrorNote, Panel } from "./shared";
-import { post, relative, useOps, type Overview } from "./opsUtils";
+import { relative, useOps } from "./opsUtils";
 
 interface Accuracy {
   n: number;
@@ -77,42 +74,6 @@ const Area = ({ icon: Icon, title, status, children }: { icon: typeof Megaphone;
     {children}
   </Panel>
 );
-
-/** The facts the agent may state (moved here from Settings, 29 Nov 2026). */
-const FactsEditor = () => {
-  const { data } = useOps<Overview>("/manage/ops/overview");
-  const [brief, setBrief] = useState("");
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (data?.brief != null) setBrief(data.brief);
-  }, [data?.brief]);
-  return (
-    <details className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-      <summary className="cursor-pointer text-sm font-semibold">
-        Facts the agent may say
-        <span className="block text-xs font-normal text-muted-foreground">The only facts it uses in replies, comments and posts. Change it only if something about the site changes (prices, offers, contact).</span>
-      </summary>
-      <Textarea rows={12} value={brief} onChange={(e) => setBrief(e.target.value)} className="mt-3 font-mono text-xs" />
-      <Button
-        size="sm"
-        className="mt-2"
-        disabled={busy || !data}
-        onClick={async () => {
-          setBusy(true);
-          try {
-            await post("/manage/ops/config", { brief });
-          } catch {
-            /* toast shown */
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        Save
-      </Button>
-    </details>
-  );
-};
 
 /**
  * Ops → Brain, in plain words: what the learning system is doing for Meta
@@ -250,8 +211,6 @@ export const BrainView = () => {
           <p className="text-sm text-muted-foreground">{data.architect?.summary || "No upgrades yet."}</p>
         )}
       </Area>
-
-      <FactsEditor />
     </div>
   );
 };

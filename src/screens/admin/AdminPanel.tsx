@@ -370,7 +370,11 @@ const AdminPanel = () => {
   const [params] = useSearchParams();
   // Removed tabs (29 Nov 2026): unpaid sign-ups are reminded automatically, and each member's payments are in
   // Members (search a payment or order ID there). Old links to them open Overview.
-  const [tab, setTab] = useState(() => (["abandoned", "payments"].includes(params.get("tab") ?? "") ? "overview" : params.get("tab") || "overview"));
+  // Old links to removed or merged tabs land where that content lives now (29 Nov 2026).
+  const [tab, setTab] = useState(() => {
+    const t = params.get("tab") || "overview";
+    return ({ abandoned: "overview", payments: "overview", referrals: "partners", pricing: "settings", backups: "settings" } as Record<string, string>)[t] ?? t;
+  });
   const [summary, setSummary] = useState<Summary | null>(null);
   const [referralFilter, setReferralFilter] = useState<string | undefined>();
 
@@ -405,13 +409,11 @@ const AdminPanel = () => {
       <Tabs value={tab} onValueChange={(v) => { setTab(v); if (v !== "members") setReferralFilter(undefined); }}>
         <TabsList className="mb-4 h-auto w-full flex-wrap justify-start bg-card p-1 shadow-sm ring-1 ring-border sm:w-fit">
           {[
-            ["ops", "Ops"],
+            ["ops", "Calendar"],
             ["overview", "Overview"],
             ["members", "Members"],
-            ["partners", `Partners${summary?.brokers?.pending ? ` (${summary.brokers.pending} new)` : ""}`],
-            ["referrals", "Referrals"],
-            ["pricing", `Pricing${summary?.pricingLevel ? ` · L${summary.pricingLevel}` : ""}`],
-            ["backups", "Backups"],
+            ["partners", `Partners & referrals${summary?.brokers?.pending ? ` (${summary.brokers.pending} new)` : ""}`],
+            ["settings", "Settings"],
           ].map(([v, label]) => (
             <TabsTrigger key={v} value={v} className="px-4 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               {label}
@@ -434,23 +436,31 @@ const AdminPanel = () => {
           <AutoVerifySetting onChanged={loadSummary} />
           <MemberManager kind="admin" referralId={referralFilter} onChanged={loadSummary} />
         </TabsContent>
-        <TabsContent value="partners">
-          <Partners
-            onChanged={loadSummary}
-            onShowMembers={(code) => {
-              setReferralFilter(code);
-              setTab("members");
-            }}
-          />
+        <TabsContent value="partners" className="space-y-8">
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold">Partners</h2>
+            <Partners
+              onChanged={loadSummary}
+              onShowMembers={(code) => {
+                setReferralFilter(code);
+                setTab("members");
+              }}
+            />
+          </section>
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold">Member referrals</h2>
+            <MemberReferrals onChanged={loadSummary} />
+          </section>
         </TabsContent>
-        <TabsContent value="referrals">
-          <MemberReferrals onChanged={loadSummary} />
-        </TabsContent>
-        <TabsContent value="pricing">
-          <PricingLevels onChanged={loadSummary} />
-        </TabsContent>
-        <TabsContent value="backups">
-          <Backups />
+        <TabsContent value="settings" className="space-y-8">
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold">Pricing{summary?.pricingLevel ? <span className="ml-2 text-base font-normal text-muted-foreground">level {summary.pricingLevel}</span> : null}</h2>
+            <PricingLevels onChanged={loadSummary} />
+          </section>
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold">Backups</h2>
+            <Backups />
+          </section>
         </TabsContent>
       </Tabs>
     </div>

@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import api from "@/utils/api";
 import { errorMessage } from "@/lib/errors";
-import { ActionCard, ErrorNote, Panel } from "./shared";
-import { MODULE_LABEL, when, type ActionStatus, type ModuleId, type OpsAction } from "./opsUtils";
+import { ErrorNote, Panel } from "./shared";
+import { MODULE_LABEL, type ActionStatus, type ModuleId } from "./opsUtils";
+import { PreviewDialog, Row, type PreviewAction } from "./ItemPreview";
 
 interface ActivityPage {
-  items: OpsAction[];
+  items: PreviewAction[];
   total: number;
   page: number;
   pages: number;
@@ -35,7 +36,8 @@ const selectCls = "h-9 rounded-md border border-input bg-card px-2 text-sm";
 const Section = ({ section, filters }: { section: (typeof SECTIONS)[number]; filters: Filters }) => {
   const [open, setOpen] = useState(!section.folded);
   const [data, setData] = useState<ActivityPage | null>(null);
-  const [items, setItems] = useState<OpsAction[]>([]);
+  const [items, setItems] = useState<PreviewAction[]>([]);
+  const [preview, setPreview] = useState<PreviewAction | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,19 +66,21 @@ const Section = ({ section, filters }: { section: (typeof SECTIONS)[number]; fil
   useEffect(() => load(1), [load]);
 
   const body = (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {error && <ErrorNote>{error}</ErrorNote>}
       {!loading && data && !items.length && <p className="px-1 text-sm text-muted-foreground">Nothing here.</p>}
       {items.map((a) => (
-        <div key={a._id}>
-          <ActionCard action={a} onChanged={() => load(1)} />
-          <p className="mt-1 px-2 text-[11px] text-muted-foreground">
-            {section.sort === "next" && a.runAt ? `Runs ${when(a.runAt)}` : `Created ${when(a.createdAt)}`}
-            {a.ranAt ? ` · ran ${when(a.ranAt)}` : ""}
-            {a.decidedBy ? ` · by ${a.decidedBy === "agent" ? "the agent" : a.decidedBy}` : ""}
-          </p>
-        </div>
+        <Row
+          key={a._id}
+          showDate
+          at={section.sort === "next" ? a.runAt ?? a.createdAt : a.ranAt ?? a.runAt ?? a.createdAt}
+          module={a.module}
+          title={a.title}
+          status={a.status}
+          onOpen={() => setPreview(a)}
+        />
       ))}
+      <PreviewDialog item={preview ? { kind: "action", action: preview } : null} onClose={() => setPreview(null)} onChanged={() => load(1)} />
       {data && data.page < data.pages && (
         <div className="flex justify-center">
           <Button variant="outline" size="sm" disabled={loading} onClick={() => load(data.page + 1)}>
@@ -150,7 +154,7 @@ export const ActivityView = () => {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select className={selectCls} value={module} onChange={(e) => setModule(e.target.value as ModuleId | "")} aria-label="Area">
             <option value="">All areas</option>
-            {(Object.keys(MODULE_LABEL) as ModuleId[]).map((m) => (
+            {(Object.keys(MODULE_LABEL) as ModuleId[]).filter((m) => m !== "dev").map((m) => (
               <option key={m} value={m}>
                 {MODULE_LABEL[m]}
               </option>

@@ -194,3 +194,11 @@ export const post = async <T = { msg?: string },>(path: string, body?: unknown, 
   }
 };
 
+/** Colours only for what the owner follows; everything else is grey. */
+export const DOT: Partial<Record<ModuleId, string>> = {
+  ads: "bg-primary",
+  organic: "bg-success",
+  seo: "bg-chart-4",
+  brain: "bg-deep",
+};
+export const DOT_LABEL: Partial<Record<ModuleId, string>> = { ads: "Meta ads", organic: "Organic posts", seo: "SEO", brain: "Learning system" };
