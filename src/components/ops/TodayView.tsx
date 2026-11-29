@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ActionCard, DualBars, Empty, Kpi, Panel, Prose } from "./shared";
 import { IdeaBox } from "./IdeaBox";
-import { inr, num, useOps, type OpsAction, type Overview } from "./opsUtils";
+import { inr, num, post, useOps, type OpsAction, type Overview } from "./opsUtils";
 
 interface Growth {
   months: { month: string; actual: { members: number; revenue: number; spend: number } | null; projected: { members: number; revenue: number; spend: number } | null; target: { members: number | null; revenue: number | null } }[];
@@ -115,9 +115,20 @@ export const TodayView = ({ overview, reload, onOpenActivity }: { overview: Over
       {alerts.length > 0 && (
         <div className="space-y-2">
           {alerts.map((a) => (
-            <div key={a._id} className={cn("rounded-2xl px-4 py-3 text-sm", a.priority === "urgent" ? "bg-destructive text-white" : "bg-accent")}>
-              <p className="font-semibold">{a.title}</p>
-              <p className={cn("text-xs", a.priority === "urgent" ? "text-white/85" : "text-muted-foreground")}>{a.reason}</p>
+            <div key={a._id} className={cn("flex items-start gap-2 rounded-2xl px-4 py-3 text-sm", a.priority === "urgent" ? "bg-destructive text-white" : "bg-accent")}>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{a.title}</p>
+                <p className={cn("break-words text-xs", a.priority === "urgent" ? "text-white/85" : "text-muted-foreground")}>{a.reason}</p>
+              </div>
+              <button
+                type="button"
+                title="Mark as done"
+                aria-label="Mark as done"
+                onClick={() => post(`/manage/ops/actions/${a._id}/dismiss`, {}, true).then(reload).catch(() => {})}
+                className={cn("-mr-1 shrink-0 rounded-full p-1", a.priority === "urgent" ? "hover:bg-white/20" : "hover:bg-black/5")}
+              >
+                <X className="size-4" />
+              </button>
             </div>
           ))}
         </div>
