@@ -188,6 +188,8 @@ const Frame = ({
   return (
     // A column that always fits the screen: the header and the action bar stay put, only the middle scrolls.
     <DialogContent
+      // Don't land focus on the first button ("Cancel this"): it looked selected.
+      onOpenAutoFocus={(e) => e.preventDefault()}
       className={cn(
         "flex max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:max-h-[calc(100dvh-3rem)]",
         wide ? "sm:max-w-3xl" : "sm:max-w-xl"
