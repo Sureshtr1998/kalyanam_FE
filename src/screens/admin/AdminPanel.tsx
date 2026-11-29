@@ -408,10 +408,10 @@ const AdminPanel = () => {
       <Tabs value={tab} onValueChange={(v) => { setTab(v); if (v !== "members") setReferralFilter(undefined); }}>
         <TabsList className="mb-4 h-auto w-full flex-wrap justify-start bg-card p-1 shadow-sm ring-1 ring-border sm:w-fit">
           {[
-            ["ops", "Calendar"],
+            ["ops", "Agent"],
             ["overview", "Overview"],
             ["members", "Members"],
-            ["partners", `Partners & referrals${summary?.brokers?.pending ? ` (${summary.brokers.pending} new)` : ""}`],
+            ["partners", `Referrals${summary?.brokers?.pending ? ` (${summary.brokers.pending} new partners)` : ""}`],
             ["settings", "Settings"],
           ].map(([v, label]) => (
             <TabsTrigger key={v} value={v} className="px-4 py-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
@@ -437,7 +437,9 @@ const AdminPanel = () => {
         </TabsContent>
         <TabsContent value="partners" className="space-y-8">
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold">Partners</h2>
+            <h2 className="font-display text-2xl font-bold">
+              Partners <span className="text-base font-normal text-muted-foreground">brokers who bring families, for a commission</span>
+            </h2>
             <Partners
               onChanged={loadSummary}
               onShowMembers={(code) => {
@@ -447,7 +449,9 @@ const AdminPanel = () => {
             />
           </section>
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold">Member referrals</h2>
+            <h2 className="font-display text-2xl font-bold">
+              Members who refer <span className="text-base font-normal text-muted-foreground">refer & earn</span>
+            </h2>
             <MemberReferrals onChanged={loadSummary} />
           </section>
         </TabsContent>

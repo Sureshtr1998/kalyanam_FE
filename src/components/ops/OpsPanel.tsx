@@ -8,7 +8,7 @@ import { useOps, type Overview } from "./opsUtils";
 import { HomeView } from "./HomeView";
 
 /**
- * The agent's one page, shown as "Calendar" in the admin panel (owner, 29 Nov
+ * The agent's one page, shown as "Agent" in the admin panel (owner, 29 Nov
  * 2026: everything the agent does in one place, with little detail). Ads,
  * Inbox, Organic, SEO, Tools, Developer, Settings and Today were folded into
  * it: tap anything on the calendar to see how it will look.
@@ -25,7 +25,10 @@ export const OpsPanel = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-2xl font-bold">Calendar</h2>
+        <div>
+          <h2 className="font-display text-2xl font-bold">Agent</h2>
+          <p className="text-xs text-muted-foreground">Everything it does for you: ads, posts, blog, replies and reminders.</p>
+        </div>
         <Button size="icon-sm" variant="ghost" aria-label="Refresh" onClick={reload}>
           <RefreshCw className={cn(loading && "animate-spin")} />
         </Button>

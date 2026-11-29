@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ExternalLink, Loader2 } from "lucide-react";
+import { Check, ExternalLink, Loader2, Pencil, Send, Sparkles, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { DOT, post, when, type ModuleId, type OpsAction } from "./opsUtils";
@@ -114,10 +115,43 @@ export const PreviewDialog = ({ item, onClose, onChanged }: { item: { kind: "pos
     );
   }
 
-  const a = item.action;
+  return <ActionPreview action={item.action} onClose={onClose} onChanged={onChanged} cancel={cancel} busy={busy} />;
+};
+
+/**
+ * An action's preview. A mail reply that hasn't gone yet can still be edited
+ * here, and "Format my mail" turns rough notes into a proper mail in the
+ * member's language (nothing added), with Undo.
+ */
+const ActionPreview = ({ action: a, onClose, onChanged, cancel, busy: cancelling }: { action: PreviewAction; onClose: () => void; onChanged: () => void; cancel: (id: string) => Promise<void>; busy: boolean }) => {
+  const field = typeof a.payload?.draft === "string" ? "draft" : typeof a.payload?.reply === "string" ? "reply" : null;
+  const [text, setText] = useState(field ? String(a.payload?.[field] ?? "") : "");
+  const [editing, setEditing] = useState(false);
+  const [beforeFormat, setBeforeFormat] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const urls = ((a.payload?.urls as string[] | undefined) ?? []).filter((u) => typeof u === "string");
-  const draft = typeof a.payload?.draft === "string" ? a.payload.draft : typeof a.payload?.reply === "string" ? a.payload.reply : null;
+  const open = ["scheduled", "shadow", "idea", "needs_you"].includes(a.status);
   const canCancel = ["scheduled", "shadow", "idea"].includes(a.status);
+
+  const act = async (key: string, fn: () => Promise<unknown>, close = false) => {
+    setBusy(key);
+    try {
+      await fn();
+      onChanged();
+      if (close) onClose();
+    } catch {
+      /* toast shown */
+    } finally {
+      setBusy(null);
+    }
+  };
+  const formatMail = () =>
+    act("format", async () => {
+      const r = await post<{ draft: string }>(`/manage/ops/actions/${a._id}/format`, { text }, true, 120000);
+      setBeforeFormat(text);
+      setText(r.draft);
+    });
+
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
@@ -146,21 +180,69 @@ export const PreviewDialog = ({ item, onClose, onChanged }: { item: { kind: "pos
           </div>
         )}
 
-        {draft && (
-          <div className="rounded-xl bg-muted/60 p-3">
-            <p className="mb-1 text-xs font-semibold text-muted-foreground">{a.payload?.to ? `To ${a.payload.to}` : "Message"}</p>
-            <p className="text-sm whitespace-pre-wrap">{draft}</p>
-          </div>
-        )}
+        {field &&
+          (editing ? (
+            <div className="space-y-2">
+              {field === "draft" && (
+                <p className="text-xs text-muted-foreground">
+                  Write in your own words, then press <b>Format my mail</b>: it becomes a proper mail in the member's language, with nothing added. Check it, then Save.
+                </p>
+              )}
+              <Textarea
+                value={text}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setBeforeFormat(null);
+                }}
+                rows={12}
+                className="text-sm"
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" disabled={!!busy} onClick={() => act("save", async () => { await post(`/manage/ops/actions/${a._id}`, { [field]: text }); setEditing(false); setBeforeFormat(null); })}>
+                  {busy === "save" ? <Loader2 className="animate-spin" /> : <Check />} Save
+                </Button>
+                {field === "draft" && (
+                  <Button size="sm" variant="outline" disabled={!!busy || text.trim().length < 5} onClick={formatMail}>
+                    {busy === "format" ? <Loader2 className="animate-spin" /> : <Sparkles />} {busy === "format" ? "Formatting…" : "Format my mail"}
+                  </Button>
+                )}
+                {beforeFormat !== null && (
+                  <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => { setText(beforeFormat); setBeforeFormat(null); }}>
+                    <Undo2 /> Undo format
+                  </Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>Back</Button>
+              </div>
+            </div>
+          ) : (
+            text && (
+              <div className="rounded-xl bg-muted/60 p-3">
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">{a.payload?.to ? `To ${a.payload.to}` : "Message"}</p>
+                <p className="text-sm whitespace-pre-wrap">{text}</p>
+              </div>
+            )
+          ))}
 
-        {!a.creatives?.length && !urls.length && !draft && <p className="text-sm text-muted-foreground">{a.effect || a.reason}</p>}
+        {!a.creatives?.length && !urls.length && !text && <p className="text-sm text-muted-foreground">{a.effect || a.reason}</p>}
         {a.status === "failed" && a.error && <p className="text-xs text-destructive">{a.error}</p>}
 
-        {canCancel && (
-          <div className="flex justify-end">
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => cancel(a._id)}>
-              {busy ? <Loader2 className="animate-spin" /> : null} Cancel this
-            </Button>
+        {open && !editing && (
+          <div className="flex flex-wrap justify-end gap-2">
+            {field && (
+              <Button size="sm" variant="outline" disabled={!!busy} onClick={() => setEditing(true)}>
+                <Pencil /> Edit
+              </Button>
+            )}
+            {field && a.status !== "idea" && (
+              <Button size="sm" variant="outline" disabled={!!busy} onClick={() => act("send", () => post(`/manage/ops/actions/${a._id}/run`), true)}>
+                {busy === "send" ? <Loader2 className="animate-spin" /> : <Send />} Send now
+              </Button>
+            )}
+            {canCancel && (
+              <Button size="sm" variant="ghost" disabled={!!busy || cancelling} onClick={() => cancel(a._id)}>
+                {cancelling ? <Loader2 className="animate-spin" /> : null} Cancel this
+              </Button>
+            )}
           </div>
         )}
       </DialogContent>
