@@ -272,8 +272,14 @@ const ActionPreview = ({ action: a, onClose, onChanged }: { action: PreviewActio
       setText(r.draft);
     });
 
+  // A card that waits for the owner (not a mail or a refund): approve it from here.
+  const approvable = a.status === "needs_you" && !field && a.type !== "support.refund";
   const footer =
-    open && !editing ? (
+    approvable ? (
+      <Button size="sm" disabled={!!busy} onClick={() => act("approve", () => post(`/manage/ops/actions/${a._id}/run`), true)}>
+        {busy === "approve" ? <Loader2 className="animate-spin" /> : <Check />} Approve & start
+      </Button>
+    ) : open && !editing ? (
       <>
         {canCancel && (
           <Button size="sm" variant="ghost" className="mr-auto text-muted-foreground" disabled={!!busy} onClick={() => act("cancel", () => post(`/manage/ops/actions/${a._id}/cancel`), true)}>

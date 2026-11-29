@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Brain, CalendarDays, Loader2, Power, Wrench, X } from "lucide-react";
+import { Brain, CalendarDays, Eye, Loader2, Power, Wrench, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ActionCard } from "./shared";
 import { CalendarView } from "./CalendarView";
 import { BrainView } from "./BrainView";
+import { PreviewDialog, type PreviewAction } from "./ItemPreview";
 import { ToolsView } from "./ToolsView";
 import { post, type Overview } from "./opsUtils";
 
@@ -22,6 +23,7 @@ export const HomeView = ({
 }) => {
   const [tab, setTab] = useState<"calendar" | "learning" | "tools">("calendar");
   const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState<PreviewAction | null>(null);
   const auto = overview.automation;
   const feed = overview.feed;
   const needsYou = feed.filter((a) => a.status === "needs_you");
@@ -129,8 +131,16 @@ export const HomeView = ({
             </span>
           </h3>
           {needsYou.map((a) => (
-            <ActionCard key={a._id} action={a} onChanged={reload} />
+            <div key={a._id} className="space-y-2">
+              <ActionCard action={a} onChanged={reload} />
+              {((a as PreviewAction).creatives?.length ?? 0) > 0 && (
+                <Button size="sm" variant="outline" className="rounded-full" onClick={() => setPreview(a as PreviewAction)}>
+                  <Eye /> See the ads
+                </Button>
+              )}
+            </div>
           ))}
+          <PreviewDialog item={preview ? { kind: "action", action: preview } : null} onClose={() => setPreview(null)} onChanged={reload} />
         </section>
       )}
 
