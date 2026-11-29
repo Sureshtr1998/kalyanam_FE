@@ -124,7 +124,6 @@ export const AdSpend = () => {
   const hasJoins = days.some((d) => d.joined !== undefined);
   const hasEarned = days.some((d) => d.earned !== undefined);
   const earned14 = sum(days, "earned");
-  const max = Math.max(1, ...days.map((d) => d.spend));
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
@@ -151,24 +150,6 @@ export const AdSpend = () => {
               : `7 days · ${regs7} registrations · ${leads7} leads`
           }
         />
-      </div>
-      <div className="mt-4 flex h-28 items-end gap-1">
-        {days.map((d) => (
-          <div
-            key={d.date}
-            className="group flex h-full flex-1 flex-col items-center justify-end gap-1"
-            title={`${dayLabel(d.date)}: ${money(d.spend, cur)} · ${d.clicks} clicks · ${d.registrations} registrations`}
-          >
-            <span className="text-[10px] font-semibold text-muted-foreground opacity-0 group-hover:opacity-100">
-              {Math.round(d.spend)}
-            </span>
-            <div className="w-full rounded-t-md bg-primary/80" style={{ height: `${(d.spend / max) * 80}%`, minHeight: d.spend ? 4 : 1 }} />
-          </div>
-        ))}
-      </div>
-      <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
-        <span>{dayLabel(days[0].date)}</span>
-        <span>Today</span>
       </div>
       {hasJoins && (
         <div className="mt-4">

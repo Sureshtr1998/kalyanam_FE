@@ -31,7 +31,7 @@ import {
 import { MemberManager } from "@/components/staff/MemberManager";
 import { ConfirmButton } from "@/components/staff/MemberSheet";
 import { inr, type BrokerInfo, type Summary } from "@/components/staff/staffTypes";
-import { SignupBars, Stat } from "@/components/staff/StaffStats";
+import { Stat } from "@/components/staff/StaffStats";
 import { PricingLevels } from "@/components/staff/PricingLevels";
 import { AutoVerifySetting } from "@/components/staff/AutoVerifySetting";
 import { MemberReferrals } from "@/components/staff/MemberReferrals";
@@ -152,8 +152,7 @@ const Overview = ({ summary }: { summary: Summary | null }) => {
         <Stat label="Revenue" value={inr(revenue?.total)} hint={`${inr(revenue?.last30)} in 30 days`} />
         <Stat label="Partner commission" value={inr(commission.due)} hint={`due · ${inr(commission.paid)} paid · ${commission.referred} referred`} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <SignupBars signups={summary.signups} />
+      <div>
         <div className="rounded-2xl border border-border bg-card p-4">
           <p className="mb-3 text-sm font-semibold">Revenue by type</p>
           <ul className="space-y-2 text-sm">

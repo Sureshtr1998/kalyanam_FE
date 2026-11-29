@@ -21,8 +21,6 @@ const GrowthPanel = () => {
     { label: data.quarter.label, members: data.quarter.members, revenue: data.quarter.revenue, tm: data.quarter.targetMembers, tr: data.quarter.targetRevenue },
     { label: data.year.label, members: data.year.members, revenue: data.year.revenue, tm: data.year.targetMembers, tr: data.year.targetRevenue },
   ];
-  const last6 = data.months.filter((m) => m.actual).slice(-6);
-  const max = Math.max(1, ...last6.map((m) => Math.max(m.actual?.revenue ?? 0, m.target.revenue ?? 0, m.projected?.revenue ?? 0)));
   return (
     <Panel title="Growth: expected vs actual" sub="This month is projected from how it's going so far.">
       <div className="grid gap-2 sm:grid-cols-3">
@@ -43,21 +41,6 @@ const GrowthPanel = () => {
           );
         })}
       </div>
-      <div className="mt-4 flex h-24 items-end gap-2">
-        {last6.map((m) => {
-          const v = m.projected?.revenue ?? m.actual?.revenue ?? 0;
-          return (
-            <div key={m.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <div className="relative w-full flex-1">
-                {m.target.revenue ? <div className="absolute inset-x-0 border-t-2 border-dashed border-gold" style={{ bottom: `${(m.target.revenue / max) * 100}%` }} /> : null}
-                <div className={cn("absolute inset-x-1 bottom-0 rounded-t-md", m.projected ? "bg-primary/40" : "bg-primary/80")} style={{ height: `${(v / max) * 100}%` }} title={`${m.month}: ${inr(v)}`} />
-              </div>
-              <span className="text-[10px] text-muted-foreground">{m.month.slice(5)}</span>
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-1 text-[11px] text-muted-foreground">Bars: revenue (light = projected). Dashed line: target.</p>
     </Panel>
   );
 };
