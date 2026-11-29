@@ -37,6 +37,7 @@ import { AutoVerifySetting } from "@/components/staff/AutoVerifySetting";
 import { MemberReferrals } from "@/components/staff/MemberReferrals";
 import { AdSpend } from "@/components/staff/AdSpend";
 import { Backups } from "@/components/staff/Backups";
+import { ProfitLoss } from "@/components/staff/ProfitLoss";
 import { OpsPanel } from "@/components/ops/OpsPanel";
 import { MoneyOverview } from "@/components/ops/MoneyOverview";
 import { useUser } from "@/context/UserContext";
@@ -372,7 +373,7 @@ const AdminPanel = () => {
   // Old links to removed or merged tabs land where that content lives now (29 Nov 2026).
   const [tab, setTab] = useState(() => {
     const t = params.get("tab") || "overview";
-    return ({ abandoned: "overview", payments: "overview", referrals: "partners", pricing: "settings", backups: "settings" } as Record<string, string>)[t] ?? t;
+    return ({ abandoned: "overview", payments: "overview", referrals: "partners", pricing: "settings", backups: "settings", pnl: "settings" } as Record<string, string>)[t] ?? t;
   });
   const [summary, setSummary] = useState<Summary | null>(null);
   const [referralFilter, setReferralFilter] = useState<string | undefined>();
@@ -456,6 +457,12 @@ const AdminPanel = () => {
           </section>
         </TabsContent>
         <TabsContent value="settings" className="space-y-8">
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl font-bold">
+              Profit & loss <span className="text-base font-normal text-muted-foreground">Razorpay, Meta ads, commissions and your expenses</span>
+            </h2>
+            <ProfitLoss />
+          </section>
           <section className="space-y-3">
             <h2 className="font-display text-2xl font-bold">Pricing{summary?.pricingLevel ? <span className="ml-2 text-base font-normal text-muted-foreground">level {summary.pricingLevel}</span> : null}</h2>
             <PricingLevels onChanged={loadSummary} />
