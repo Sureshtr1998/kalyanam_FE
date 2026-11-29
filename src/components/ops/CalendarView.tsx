@@ -367,13 +367,22 @@ export const CalendarView = () => {
           </div>
         ) : (
           <div className="space-y-3">
-            <h3 className="font-display text-xl font-bold">
-              {new Date(`${selected}T12:00:00`).toLocaleDateString("en-IN", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              })}
-            </h3>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="font-display text-2xl font-bold">
+                {new Date(`${selected}T12:00:00`).toLocaleDateString("en-IN", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })}
+              </h3>
+              {(coming.length > 0 || past.length > 0) && (
+                <p className="text-xs text-muted-foreground">
+                  {coming.length > 0 && <span className="font-semibold text-primary">{coming.length} coming up</span>}
+                  {coming.length > 0 && past.length > 0 && " · "}
+                  {past.length > 0 && `${past.length} done`}
+                </p>
+              )}
+            </div>
             {dayFestivals.map((f) => (
               <div
                 key={f.key}

@@ -3,7 +3,7 @@ import { Check, Clock, Eye, Lightbulb, Loader2, Pause, Pencil, Play, X, AlertTri
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { MODULE_LABEL, inr, post, relative, when, type ActionStatus, type Mode, type OpsAction } from "./opsUtils";
+import { MODULE_LABEL, inr, post, relative, when, type ActionStatus, type MemberMail, type Mode, type OpsAction } from "./opsUtils";
 
 /** Earlier steps of a card that carries on with a next step. */
 const STEP_LABEL: Record<string, string> = {
@@ -98,6 +98,27 @@ const runLabel = (status: ActionStatus, runAt?: string) => {
   return `Runs ${when(runAt)} · in ${span(gap)}`;
 };
 
+/** "Their mail": what the member asked, as an incoming message above the reply. */
+export const TheirMail = ({ mail }: { mail: MemberMail }) => {
+  const who = mail.from?.name || mail.from?.email || "Member";
+  return (
+    <div className="mr-6 rounded-2xl rounded-tl-sm border border-border bg-muted/50 p-4">
+      <div className="mb-2 flex items-center gap-2">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-bold text-secondary-foreground">{who.trim().charAt(0).toUpperCase()}</span>
+        <div className="min-w-0">
+          <p className="truncate text-sm leading-tight font-semibold">{who}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {mail.from?.name && mail.from?.email ? `${mail.from.email} · ` : ""}
+            {mail.at ? when(mail.at) : ""}
+          </p>
+        </div>
+      </div>
+      {mail.subject && <p className="text-sm font-semibold">{mail.subject}</p>}
+      <p className="mt-1 max-h-64 overflow-y-auto text-sm whitespace-pre-wrap">{mail.text || "(empty)"}</p>
+    </div>
+  );
+};
+
 export const ActionCard = ({ action: raw, onChanged, compact }: { action: OpsAction; onChanged: () => void; compact?: boolean }) => {
   // Empty payloads are dropped by MongoDB, so never assume one exists.
   const action = { ...raw, payload: raw.payload ?? {} };
@@ -187,6 +208,12 @@ export const ActionCard = ({ action: raw, onChanged, compact }: { action: OpsAct
         <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-700">
           <CircleCheck className="size-3.5 shrink-0" /> Resolved {relative(action.payload.resolvedAt)}
         </p>
+      )}
+
+      {(action as OpsAction & { mail?: MemberMail }).mail && (
+        <div className="mt-3">
+          <TheirMail mail={(action as OpsAction & { mail?: MemberMail }).mail!} />
+        </div>
       )}
 
       {isRefund && open && (

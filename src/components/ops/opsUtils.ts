@@ -202,3 +202,11 @@ export const DOT: Partial<Record<ModuleId, string>> = {
   brain: "bg-deep",
 };
 export const DOT_LABEL: Partial<Record<ModuleId, string>> = { ads: "Meta ads", organic: "Organic posts", seo: "SEO", brain: "Learning system" };
+
+/** The member's own mail behind a reply (from the server's previews). */
+export interface MemberMail {
+  from?: { email?: string; name?: string };
+  subject?: string;
+  at?: string;
+  text?: string;
+}
