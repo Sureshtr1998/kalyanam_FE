@@ -79,8 +79,14 @@ export const CalendarView = () => {
     return Array.from({ length: 42 }, (_, i) => new Date(first.getFullYear(), first.getMonth(), 1 - lead + i));
   }, [cursor]);
 
-  const dayActions = (data?.actions ?? []).filter((a) => a.runAt && istDay(a.runAt) === selected);
-  const dayPosts = (data?.posts ?? []).filter((p) => istDay(p.publishAt) === selected);
+  // What's done or coming up comes first, in time order; cancelled things are folded away at the bottom.
+  const allDayActions = (data?.actions ?? []).filter((a) => a.runAt && istDay(a.runAt) === selected).sort((x, y) => Date.parse(x.runAt!) - Date.parse(y.runAt!));
+  const allDayPosts = (data?.posts ?? []).filter((p) => istDay(p.publishAt) === selected).sort((x, y) => Date.parse(x.publishAt) - Date.parse(y.publishAt));
+  const dayActions = allDayActions.filter((a) => a.status !== "cancelled");
+  const dayPosts = allDayPosts.filter((p) => p.status !== "cancelled");
+  const cancelledActions = allDayActions.filter((a) => a.status === "cancelled");
+  const cancelledPosts = allDayPosts.filter((p) => p.status === "cancelled");
+  const cancelledCount = cancelledActions.length + cancelledPosts.length;
   const dayRecurring = (data?.recurring ?? []).filter((r) => istDay(r.at) === selected);
   const dayFestivals = (data?.festivals ?? []).filter((f) => f.start <= selected && f.end >= selected);
   // Single-day festivals get a star on their day.
@@ -170,7 +176,20 @@ export const CalendarView = () => {
         ))}
         {dayActions.map((a) => <ActionCard key={a._id} action={a} onChanged={reload} />)}
         {!dayActions.length && !dayPosts.length && !dayRecurring.length && !dayFestivals.length && (
-          <p className="rounded-2xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">Nothing on this day.</p>
+          <p className="rounded-2xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">Nothing done or planned on this day.</p>
+        )}
+        {cancelledCount > 0 && (
+          <details className="rounded-2xl border border-dashed border-border px-4 py-3">
+            <summary className="cursor-pointer text-sm text-muted-foreground">Cancelled ({cancelledCount})</summary>
+            <div className="mt-3 space-y-3 opacity-80">
+              {cancelledPosts.map((p) => (
+                <p key={p._id} className="text-sm text-muted-foreground">
+                  {time(p.publishAt)} · {p.language} post: {p.topic}
+                </p>
+              ))}
+              {cancelledActions.map((a) => <ActionCard key={a._id} action={a} onChanged={reload} />)}
+            </div>
+          </details>
         )}
       </div>
     </div>

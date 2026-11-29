@@ -3,8 +3,6 @@ import { Navigate, useSearchParams } from "react-router-dom";
 import {
   BadgeCheck,
   Ban,
-  ChevronLeft,
-  ChevronRight,
   CircleCheck,
   FileImage,
   HandCoins,
@@ -30,7 +28,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MemberManager } from "@/components/staff/MemberManager";
 import { ConfirmButton } from "@/components/staff/MemberSheet";
 import { inr, type BrokerInfo, type Summary } from "@/components/staff/staffTypes";
@@ -365,92 +362,13 @@ const Partners = ({ onShowMembers, onChanged }: { onShowMembers: (code: string) 
   );
 };
 
-interface PaymentRow {
-  userId: string;
-  name: string;
-  uniqueId: string;
-  referralId?: string;
-  date: string;
-  note: string;
-  amount: number;
-  credits?: number;
-  paymentId?: string;
-  orderId?: string;
-  amountRefunded?: number;
-  refundedAt?: string;
-}
-
-const Payments = () => {
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState<{ rows: PaymentRow[]; total: number; totalPages: number } | null>(null);
-  useEffect(() => {
-    api
-      .get("/manage/payments", { params: { page } })
-      .then((res) => setData(res.data))
-      .catch((err) => toast.error("Couldn't load payments", { description: errorMessage(err) }));
-  }, [page]);
-  if (!data) return <Skeleton className="h-64 w-full rounded-3xl" />;
-  return (
-    <div className="space-y-3">
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Member</TableHead>
-              <TableHead>Item</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-              <TableHead className="text-right">Credits</TableHead>
-              <TableHead>Payment ID</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.rows.map((r, i) => (
-              <TableRow key={`${r.orderId}-${i}`}>
-                <TableCell className="whitespace-nowrap">{formatInstant(r.date, true)}</TableCell>
-                <TableCell>
-                  <p className="font-medium">{r.name}</p>
-                  <p className="font-mono text-xs text-muted-foreground">
-                    {r.uniqueId}
-                    {r.referralId ? ` · ${r.referralId}` : ""}
-                  </p>
-                </TableCell>
-                <TableCell className="max-w-56 truncate">{r.note?.replace("Astro_", "Astrology · ")}</TableCell>
-                <TableCell className="text-right font-semibold">
-                  <span className={cn(r.refundedAt && "text-muted-foreground line-through")}>{inr(r.amount)}</span>
-                  {r.refundedAt && <p className="text-xs font-normal text-destructive">Refunded {inr(r.amountRefunded)}</p>}
-                </TableCell>
-                <TableCell className="text-right">{r.credits ? (r.credits > 0 ? `+${r.credits}` : r.credits) : "-"}</TableCell>
-                <TableCell className="max-w-40 truncate font-mono text-xs">{r.paymentId || "-"}</TableCell>
-              </TableRow>
-            ))}
-            {!data.rows.length && (
-              <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">No payments yet.</TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      {data.totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">{data.total} payments · page {page} of {data.totalPages}</span>
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}><ChevronLeft /> Previous</Button>
-            <Button size="sm" variant="outline" disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)}>Next <ChevronRight /></Button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
 const AdminPanel = () => {
   const { user, loaded } = useUser();
   // ?tab=ops opens a tab directly (e.g. a phone home-screen bookmark to the Ops panel).
   const [params] = useSearchParams();
-  // Unpaid sign-ups are reminded automatically (Ops → Settings → Reminders), so the Abandoned tab is gone (29 Nov 2026).
-  const [tab, setTab] = useState(() => (params.get("tab") === "abandoned" ? "overview" : params.get("tab") || "overview"));
+  // Removed tabs (29 Nov 2026): unpaid sign-ups are reminded automatically, and each member's payments are in
+  // Members (search a payment or order ID there). Old links to them open Overview.
+  const [tab, setTab] = useState(() => (["abandoned", "payments"].includes(params.get("tab") ?? "") ? "overview" : params.get("tab") || "overview"));
   const [summary, setSummary] = useState<Summary | null>(null);
   const [referralFilter, setReferralFilter] = useState<string | undefined>();
 
@@ -490,7 +408,6 @@ const AdminPanel = () => {
             ["members", "Members"],
             ["partners", `Partners${summary?.brokers?.pending ? ` (${summary.brokers.pending} new)` : ""}`],
             ["referrals", "Referrals"],
-            ["payments", "Payments"],
             ["pricing", `Pricing${summary?.pricingLevel ? ` · L${summary.pricingLevel}` : ""}`],
             ["backups", "Backups"],
           ].map(([v, label]) => (
@@ -526,9 +443,6 @@ const AdminPanel = () => {
         </TabsContent>
         <TabsContent value="referrals">
           <MemberReferrals onChanged={loadSummary} />
-        </TabsContent>
-        <TabsContent value="payments">
-          <Payments />
         </TabsContent>
         <TabsContent value="pricing">
           <PricingLevels onChanged={loadSummary} />

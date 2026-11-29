@@ -21,11 +21,11 @@ const STATUSES: { id: ActionStatus; label: string }[] = [
   { id: "scheduled", label: "Scheduled" },
   { id: "needs_you", label: "Needs you" },
   { id: "failed", label: "Failed" },
-  { id: "cancelled", label: "Cancelled / undone" },
-  { id: "shadow", label: "Shadow" },
   { id: "idea", label: "Ideas" },
   { id: "info", label: "Alerts" },
 ];
+/** Shown unless cancelled ones are asked for: cancelled and undone things live behind their own button. */
+const NOT_CANCELLED: ActionStatus[] = ["done", "scheduled", "running", "needs_you", "failed", "shadow", "idea", "info"];
 
 const selectCls = "h-9 rounded-md border border-input bg-card px-2 text-sm";
 
@@ -58,7 +58,7 @@ export const ActivityView = () => {
       setError(null);
       const params: Record<string, string | number> = { page, limit: 30 };
       if (module) params.module = module;
-      if (statuses.length) params.status = statuses.join(",");
+      params.status = (statuses.length ? statuses : NOT_CANCELLED).join(",");
       if (from) params.from = from;
       if (to) params.to = to;
       if (q) params.q = q;
@@ -76,7 +76,7 @@ export const ActivityView = () => {
 
   useEffect(() => load(1), [load]);
 
-  const toggle = (s: ActionStatus) => setStatuses((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
+  const toggle = (s: ActionStatus) => setStatuses((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur.filter((x) => x !== "cancelled"), s]));
   const filtered = !!(module || statuses.length || from || to || q);
   const clear = () => {
     setModule("");
@@ -88,7 +88,7 @@ export const ActivityView = () => {
 
   return (
     <div className="space-y-4">
-      <Panel title="Activity log" sub="Everything the agent did, scheduled or proposed, kept forever. Newest first.">
+      <Panel title="History" sub="Everything the agent did or has planned, newest first. Cancelled things are kept separately.">
         <div className="relative">
           <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input className="pl-9" placeholder="Search names, emails, member IDs, topics…" value={text} onChange={(e) => setText(e.target.value)} />
@@ -110,7 +110,7 @@ export const ActivityView = () => {
             <Button size="sm" variant="ghost" onClick={clear}><X /> Clear</Button>
           )}
         </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {STATUSES.map((s) => {
             const on = statuses.includes(s.id);
             const n = data?.byStatus?.[s.id];
@@ -127,6 +127,15 @@ export const ActivityView = () => {
               </button>
             );
           })}
+          <button
+            onClick={() => setStatuses((cur) => (cur.includes("cancelled") ? [] : ["cancelled"]))}
+            className={cn(
+              "ml-auto rounded-full border border-dashed px-3 py-1 text-xs transition-colors",
+              statuses.includes("cancelled") ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:bg-accent"
+            )}
+          >
+            {statuses.includes("cancelled") ? "Hide cancelled" : `Show cancelled${data?.byStatus?.cancelled != null ? ` · ${data.byStatus.cancelled}` : ""}`}
+          </button>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           {data ? `${data.total} item${data.total === 1 ? "" : "s"}${filtered ? " match" : " in total"}` : ""}
