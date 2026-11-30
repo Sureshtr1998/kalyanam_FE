@@ -3,7 +3,7 @@ import { Check, Clock, Eye, Lightbulb, Loader2, Pause, Pencil, Play, X, AlertTri
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { MODULE_LABEL, inr, post, relative, when, type ActionStatus, type MemberMail, type Mode, type OpsAction } from "./opsUtils";
+import { MODULE_LABEL, inr, post, relative, when, type ActionStatus, type MemberMail, type OpsAction } from "./opsUtils";
 
 /** Earlier steps of a card that carries on with a next step. */
 const STEP_LABEL: Record<string, string> = {
@@ -36,19 +36,6 @@ export const ErrorNote = ({ children }: { children: ReactNode }) => (
   <p className="flex items-start gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
     <AlertTriangle className="mt-0.5 size-4 shrink-0" /> <span>{children}</span>
   </p>
-);
-
-export const ModePill = ({ mode }: { mode: Mode }) => (
-  <span
-    className={cn(
-      "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-      mode === "live" && "bg-success/15 text-success",
-      mode === "shadow" && "bg-gold/20 text-gold-foreground",
-      mode === "off" && "bg-muted text-muted-foreground"
-    )}
-  >
-    {mode}
-  </span>
 );
 
 const STATUS: Record<ActionStatus, { label: string; icon: typeof Clock; cls: string }> = {
@@ -322,40 +309,6 @@ export const ActionCard = ({ action: raw, onChanged, compact }: { action: OpsAct
     </article>
   );
 };
-
-/** Tiny bar chart: two series per day (e.g. spend vs earned). */
-export const DualBars = ({ days: rows, a, b, labelA, labelB }: { days: { date: string }[]; a: string; b: string; labelA: string; labelB: string }) => {
-  const days = rows as ({ date: string } & Record<string, unknown>)[];
-  const max = Math.max(1, ...days.flatMap((d) => [Number(d[a]) || 0, Number(d[b]) || 0]));
-  return (
-    <div>
-      <div className="flex h-36 items-end gap-[3px]">
-        {days.map((d) => (
-          <div key={d.date} className="group relative flex h-full flex-1 items-end gap-px" title={`${d.date}: ${labelA} ${inr(Number(d[a]))}, ${labelB} ${inr(Number(d[b]))}`}>
-            <div className="w-1/2 rounded-t-sm bg-primary/80" style={{ height: `${((Number(d[a]) || 0) / max) * 100}%`, minHeight: 1 }} />
-            <div className="w-1/2 rounded-t-sm bg-success/80" style={{ height: `${((Number(d[b]) || 0) / max) * 100}%`, minHeight: 1 }} />
-          </div>
-        ))}
-      </div>
-      <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>{days[0]?.date.slice(5)}</span>
-        <span className="flex gap-3">
-          <span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-primary/80" />{labelA}</span>
-          <span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-success/80" />{labelB}</span>
-        </span>
-        <span>{days.at(-1)?.date.slice(5)}</span>
-      </div>
-    </div>
-  );
-};
-
-export const Kpi = ({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "good" | "bad" | "warn" }) => (
-  <div className="rounded-2xl border border-border bg-card p-3">
-    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-    <p className={cn("mt-0.5 font-display text-2xl font-bold", tone === "good" && "text-success", tone === "bad" && "text-destructive", tone === "warn" && "text-gold-foreground")}>{value}</p>
-    {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-  </div>
-);
 
 /** Renders the agent's short markdown (bold, bullets, paragraphs) without HTML injection. */
 export const Prose = ({ text }: { text: string }) => {

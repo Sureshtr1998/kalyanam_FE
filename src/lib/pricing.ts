@@ -95,8 +95,6 @@ export const usePricing = () => useSyncExternalStore(subscribe, () => current, (
 const FREE: Record<Lang, string> = { en: "Free", kn: "ಉಚಿತ", hi: "निःशुल्क", ta: "இலவசம்", te: "ఉచితం" };
 const PER_YEAR: Record<Lang, string> = { en: "year", kn: "ವರ್ಷ", hi: "वर्ष", ta: "ஆண்டு", te: "సంవత్సరం" };
 
-export const freeLabel = (lang: Lang) => FREE[lang];
-
 /** "₹351", or "Free" in the reader's language. */
 export const feeLabel = (amount: number, lang: Lang = "en") => (amount > 0 ? `₹${amount}` : FREE[lang]);
 
