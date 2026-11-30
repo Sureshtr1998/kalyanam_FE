@@ -51,6 +51,7 @@ const IDEA: Record<string, string> = {
   festival: "Festival or wedding season",
   brand: "Who we are",
   pricing: "Our prices",
+  support: "Reply within 3 hours",
 };
 const ROLE: Record<string, string> = { proven: "works well", test: "trying it out", required: "every week" };
 const ideaName = (k: string) => IDEA[k] ?? (k.startsWith("owner_") ? "Your idea" : k.replace(/_/g, " "));
