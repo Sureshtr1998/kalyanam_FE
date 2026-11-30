@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Pencil } from "lucide-react";
+import { Check, ChevronDown, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,65 @@ interface Tool {
   status: "ok" | "watch" | "upgrade" | "unknown" | "error";
   error: string | null;
   readAt: string | null;
+  /** Claude API only: this month's spend per task (₹). */
+  byTask?: { task: string; inr: number; calls: number }[];
 }
+
+/** Plain names for the agent's Claude tasks (src/ops on the server). */
+const TASK: Record<string, string> = {
+  "support.triage": "Reading support mail",
+  "support.reply": "Writing support replies",
+  "support.format": "Formatting support replies",
+  "comments.triage": "Reading Facebook/Instagram comments",
+  "ads.creatives": "Writing new ads",
+  "ads.review": "Daily ads check",
+  "ads.growth": "Ads growth plan",
+  "ads.comeback": "Come-back ads",
+  "ads.algorithm": "Monthly algorithm review",
+  "ideas.plan": "Planning ideas",
+  "ideas.standing": "Standing ideas",
+  "organic.plan": "Planning the week's posts",
+  "organic.plan_daily": "Planning daily posts",
+  "organic.review": "Reviewing posts",
+  "review.weekly": "Weekly review",
+  "seo.weekly": "SEO and blog",
+  "brain.architect": "Learning system",
+  "chat.ask": "Ask chat (removed)",
+};
+const taskName = (k: string) => TASK[k] ?? k.replace(/[._]/g, " ");
+const rupees = (v: number) => `₹${v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString("en-IN")}`;
+
+/** The Claude API card's breakdown: what each task cost this month. */
+const ByTask = ({ rows }: { rows: NonNullable<Tool["byTask"]> }) => {
+  const [open, setOpen] = useState(false);
+  if (!rows.length) return <p className="mt-2 text-xs text-muted-foreground">No Claude calls yet this month.</p>;
+  const total = rows.reduce((t, r) => t + r.inr, 0);
+  return (
+    <div className="mt-2">
+      <button type="button" onClick={() => setOpen(!open)} className="flex items-center gap-1 text-xs font-medium text-primary" aria-expanded={open}>
+        Cost by task this month <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <ul className="mt-2 space-y-1.5 text-xs">
+          {rows.map((r) => (
+            <li key={r.task}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="min-w-0 truncate">{taskName(r.task)}</span>
+                <span className="shrink-0 font-semibold">{rupees(r.inr)}</span>
+              </div>
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-primary/60" style={{ width: `${total ? (r.inr / total) * 100 : 0}%` }} />
+                </div>
+                <span className="shrink-0">{r.calls} call{r.calls === 1 ? "" : "s"} · {rupees(r.inr / r.calls)} each</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
 
 const STATUS = {
   ok: ["OK", "bg-success/15 text-success"],
@@ -70,7 +128,8 @@ const ToolCard = ({ t, onSaved }: { t: Tool; onSaved: (tools: Tool[]) => void })
         {t.renewsOn && <p>Renews: {t.renewsOn}</p>}
         {t.hint && <p>{t.hint}</p>}
         {t.error && <p className="text-destructive">{t.error}</p>}
-        <p>{t.source === "auto" ? `Read automatically${t.readAt ? ` ${relative(t.readAt)}` : ""}` : "Entered by hand"}</p>
+        {t.byTask && <ByTask rows={t.byTask} />}
+        <p>{t.byTask ? "Live: updates with every call" : t.source === "auto" ? `Read automatically${t.readAt ? ` ${relative(t.readAt)}` : ""}` : "Entered by hand"}</p>
       </div>
       {edit ? (
         <div className="mt-3 grid gap-2">

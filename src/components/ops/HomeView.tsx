@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Brain, CalendarDays, Eye, Loader2, MessageCircle, Power, Wrench, X } from "lucide-react";
+import { Brain, CalendarDays, Eye, Loader2, Power, Wrench, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ActionCard } from "./shared";
@@ -7,7 +7,6 @@ import { CalendarView } from "./CalendarView";
 import { BrainView } from "./BrainView";
 import { PreviewDialog, type PreviewAction } from "./ItemPreview";
 import { ToolsView } from "./ToolsView";
-import { AskView } from "./AskView";
 import { post, type Overview } from "./opsUtils";
 
 /**
@@ -22,7 +21,7 @@ export const HomeView = ({
   overview: Overview;
   reload: () => void;
 }) => {
-  const [tab, setTab] = useState<"calendar" | "learning" | "tools" | "ask">("calendar");
+  const [tab, setTab] = useState<"calendar" | "learning" | "tools">("calendar");
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<PreviewAction | null>(null);
   const auto = overview.automation;
@@ -54,14 +53,13 @@ export const HomeView = ({
         <div
           className="inline-flex max-w-full overflow-x-auto rounded-full bg-muted p-1"
           role="tablist"
-          aria-label="Calendar, learning, tools or ask"
+          aria-label="Calendar, learning or tools"
         >
           {(
             [
               ["calendar", "Calendar", CalendarDays],
               ["learning", "Learning", Brain],
               ["tools", "Tools", Wrench],
-              ["ask", "Ask", MessageCircle],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
@@ -194,7 +192,7 @@ export const HomeView = ({
         </div>
       )}
 
-      {tab === "calendar" ? <CalendarView /> : tab === "learning" ? <BrainView /> : tab === "tools" ? <ToolsView /> : <AskView />}
+      {tab === "calendar" ? <CalendarView /> : tab === "learning" ? <BrainView /> : <ToolsView />}
     </div>
   );
 };
