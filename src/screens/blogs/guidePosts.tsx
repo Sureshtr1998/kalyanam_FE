@@ -364,6 +364,7 @@ export const GUIDE_POSTS: Record<string, LongPost> = {
             ],
           },
           <>Looking for a Tamil family match? See <A to="/blog/how-to-choose-tamil-matrimony-site">how to choose a Tamil matrimony site</A>.</>,
+          <>Comparing matrimony sites more widely? Our guide to <A to="/blog/matrimony-sites-in-india-how-to-choose">matrimony sites in India and how to choose one</A> covers free vs paid plans and a checklist before you pay.</>,
         ],
       },
       {
@@ -1024,6 +1025,125 @@ export const GUIDE_POSTS: Record<string, LongPost> = {
           <>Seetha Rama Kalyana is a matrimony site for Hindu families across India, available in Tamil as well as English. You can register and browse for free; membership is ₹351 a year, and paid members get interest credits to send interests and unlock contacts. For current details, see the <A to="/pricing">pricing page</A>.</>,
           <>Tamil families can start from our <A to="/languages/tamil-matrimony">Tamil matrimony page</A> or use the site <A to="/ta">in Tamil</A>. If your family follows Tamil Brahmin traditions, our guide to <A to="/blog/tamil-matrimony-iyer-iyengar-weddings">Iyer and Iyengar weddings</A> explains the rituals and what families usually look for in an alliance.</>,
           "Whichever site you choose, use the same checklist: know what you are paying for, read the renewal terms, understand what verification covers, and check the details with the family yourself.",
+        ],
+      },
+    ],
+  },
+  "matrimony-sites-in-india-how-to-choose": {
+    readTime: "7 min read",
+    answer:
+      "Choose a matrimony site by checking four things: whether it focuses on your community and language, what it costs to unlock contacts, whether the plan renews automatically, and how profiles are verified. No single site is best for every family; the right one is the one that fits those needs and is clear about each of them.",
+    keyFacts: [
+      "Seetha Rama Kalyana membership is ₹351 a year, with 36 interest credits for paid members.",
+      "On Seetha Rama Kalyana, the verified badge means the member’s email and mobile number were confirmed by OTP. We do not verify identity, age, marital status, caste, income or photos.",
+      "Contacts are shared only after both sides accept an interest.",
+      "Most sites let you register and browse for free; sending interests or unlocking contacts usually needs a paid plan.",
+    ],
+    fullContent: [
+      "There are many matrimony sites in India: large national platforms, sites for one language or community, mobile apps, local marriage bureaus that now list profiles online, and community groups. Searching for the “best matrimony site” will not give you one answer, because families need different things.",
+      "This guide explains what a matrimony site is, how sites differ from apps and bureaus, what free plans usually limit, and a checklist to use before you pay. It does not rank or name other services; use the same checks on any site you are considering.",
+    ],
+    sections: [
+      {
+        heading: "Which matrimony site should I choose?",
+        blocks: [
+          "Start with fit, not size. A site with fewer profiles from your community and region can be more useful than a huge one where you have to filter out thousands of unsuitable matches.",
+          {
+            list: [
+              <><strong>Community and language focus:</strong> are there enough families from your community, sub-community and region, and can elders use it in your language?</>,
+              <><strong>Cost of contact:</strong> what does it cost to send interests or see a phone number, and how many contacts does a plan include?</>,
+              <><strong>Renewal:</strong> does the plan renew automatically, and how do you switch that off?</>,
+              <><strong>Verification:</strong> what exactly does the “verified” badge check?</>,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What is a matrimony site? (matrimony meaning)",
+        blocks: [
+          "Matrimony simply means marriage. A matrimony site, or matrimonial site, is an online service where families and individuals create profiles to find a marriage partner, usually with filters for community, language, location, education and horoscope details.",
+          "A matrimony app is the same service on a phone. Most sites have both a website and an app, and the profiles are usually shared between them, so the choice is about convenience rather than a different pool of matches.",
+        ],
+      },
+      {
+        heading: "Matrimony sites vs apps vs marriage bureaus",
+        blocks: [
+          {
+            list: [
+              <><strong>Matrimony websites and apps:</strong> a large pool, filters and privacy controls, and you search at your own pace. You also do most of the screening yourself.</>,
+              <><strong>Marriage bureaus:</strong> personal attention and local knowledge, but a smaller pool and fees that can be higher, sometimes with a success fee.</>,
+              <><strong>Family and community networks:</strong> trusted introductions, but limited reach, especially for families who have moved cities or abroad.</>,
+            ],
+          },
+          <>Many families combine them. Our comparison of a <A to="/blog/marriage-bureau-vs-matrimony-apps">marriage bureau vs matrimony apps</A> sets out the trade-offs in more detail.</>,
+        ],
+      },
+      {
+        heading: "Is matrimony free? Free vs paid matrimony sites",
+        blocks: [
+          "On most sites, registration, creating a profile and browsing matches are free. That is enough to see whether a site has families from your community before you spend anything.",
+          "What free plans usually limit is contact: sending interests, seeing phone numbers or messaging often needs a paid plan. Some sites show a few profiles without registration, but to search properly or be contacted you almost always need to register, because families want to know who is looking at their details.",
+          "A small fee tends to filter out casual sign-ups, while a fully free service gives more reach but needs more screening from your side. Paid plans vary widely in price, length and what they include, so compare what the money actually buys.",
+        ],
+      },
+      {
+        heading: "Community and language-specific matrimony sites",
+        blocks: [
+          "Many families prefer a site that understands their customs: Tamil, Kannada, Telugu or Hindi-speaking families, or communities such as Brahmin, Lingayat and Vokkaliga. What matters is not the name of the site but whether it has enough relevant profiles and filters for sub-community, gotra and location.",
+          {
+            list: [
+              <>Browse by language on our <A to="/languages">languages page</A>, for example <A to="/languages/tamil-matrimony">Tamil</A>, <A to="/languages/kannada-matrimony">Kannada</A>, <A to="/languages/telugu-matrimony">Telugu</A> or <A to="/languages/hindi-matrimony">Hindi</A> matrimony.</>,
+              <>Browse by community on our <A to="/communities">communities page</A>, for example <A to="/communities/brahmin-matrimony">Brahmin</A>, <A to="/communities/lingayat-matrimony">Lingayat</A> or <A to="/communities/vokkaliga-matrimony">Vokkaliga</A> matrimony.</>,
+              <>Or search by city on our <A to="/matrimony">matrimony by city page</A>.</>,
+            ],
+          },
+          <>Tamil families can use our detailed guide on <A to="/blog/how-to-choose-tamil-matrimony-site">how to choose a Tamil matrimony site</A>.</>,
+        ],
+      },
+      {
+        heading: "A 7-point checklist before you pay",
+        blocks: [
+          {
+            list: [
+              <><strong>Renewal terms:</strong> does the plan renew automatically, how long does it last, and is there a refund policy?</>,
+              <><strong>Contact limits:</strong> how many contacts or interests does the plan include, and what happens when you run out?</>,
+              <><strong>Verification meaning:</strong> read what the badge checks. Phone or email OTP confirms contact details, not the person’s identity or background.</>,
+              <><strong>Privacy:</strong> who can see your photos and phone number, and can you hide them or delete your profile easily?</>,
+              <><strong>Support:</strong> is there a clear way to contact the site, and does it act on reported profiles?</>,
+              <><strong>Fake profile signs:</strong> model-style photos, very high incomes, overseas postings with few checkable details, and refusal to video call.</>,
+              <><strong>Horoscope and gothra filters:</strong> if these matter to your family, check that the site lets you record and filter by them.</>,
+            ],
+          },
+          <>For a longer list, see our guide on <A to="/blog/reasons-to-choose-trusted-hindu-matrimony">how to choose a Hindu matrimony site</A>.</>,
+        ],
+      },
+      {
+        heading: "How to stay safe on matrimony sites",
+        blocks: [
+          {
+            list: [
+              "Never pay a stranger. No genuine match needs money from you, whatever the reason given: medical emergencies, customs fees, visa charges or a stuck transfer.",
+              "Never share OTPs, UPI PINs or bank details with anyone you met online.",
+              "Video call early, and meet for the first time in a public place with family.",
+              "Verify details yourself: talk to the parents, ask about relatives and friends in common, and check education and workplace independently.",
+              "Report suspicious profiles to the site, and report fraud at cybercrime.gov.in or on the 1930 helpline.",
+            ],
+          },
+          <>Our <A to="/blog/online-matrimony-safety-guide">online matrimony safety guide</A> lists the warning signs and what to do if something goes wrong, and our list of <A to="/blog/questions-to-ask-matrimony-match">questions to ask a potential match</A> helps you check details before you commit.</>,
+        ],
+      },
+      {
+        heading: "Where does Seetha Rama Kalyana fit?",
+        blocks: [
+          {
+            list: [
+              "A matrimony site for Hindu families across India.",
+              "Register and browse for free; membership is ₹351 a year, with 36 interest credits for paid members.",
+              "Contacts are shared only after both sides accept an interest.",
+              "The verified badge means email and mobile were confirmed by OTP. We do not verify identity, age, marital status, caste, income or photos, so check those with the family yourself.",
+            ],
+          },
+          <>See the <A to="/pricing">pricing page</A> for current details.</>,
         ],
       },
     ],

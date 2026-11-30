@@ -249,7 +249,7 @@ export const blogPosts: BlogPost[] = [
     id: 6,
     title: "5 Red Flags to Watch for When Searching for a Partner Online",
     slug: "online-matrimony-safety-guide",
-    updatedAt: "2026-11-08",
+    updatedAt: "2026-11-30",
     keywords:
       "matrimony safety tips, verify matrimony profile, avoid matrimony fraud, safe online dating India, secure matrimony search",
     summary:
@@ -1168,7 +1168,7 @@ export const blogPosts: BlogPost[] = [
     id: 45,
     title: "Marriage Bureau vs. Matrimony Apps: Which One is Right for You?",
     slug: "marriage-bureau-vs-matrimony-apps",
-    updatedAt: "2026-11-28",
+    updatedAt: "2026-11-30",
     keywords:
       "marriage bureau near me, online matrimony vs traditional, finding match through agent, modern matrimonial services",
     summary:
@@ -1262,6 +1262,22 @@ export const blogPosts: BlogPost[] = [
     category: "Tips",
     readTime: "6 min read",
     imageUrl: tipsUrl,
+    // Long content lives in guidePosts.tsx.
+    fullContent: [],
+  },
+  {
+    id: 50,
+    title: "Matrimony Sites in India: How to Choose the Right One",
+    slug: "matrimony-sites-in-india-how-to-choose",
+    publishedAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+    keywords:
+      "matrimony sites in india, best matrimony site, matrimony meaning, what is matrimony app, is matrimony free, matrimony without registration, free vs paid matrimony, matrimony site cost",
+    summary:
+      "Matrimony sites in India compared by type: free vs paid, apps vs bureaus, what to check on profiles, and how to stay safe before you pay or share contacts.",
+    category: "Tips",
+    readTime: "7 min read",
+    imageUrl: genUrl,
     // Long content lives in guidePosts.tsx.
     fullContent: [],
   },

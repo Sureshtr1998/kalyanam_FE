@@ -128,4 +128,11 @@ export const POST_FAQS: Record<string, [question: string, answer: string][]> = {
     ["How much does Seetha Rama Kalyana membership cost?", "Membership is ₹351 a year. Paid members get interest credits to send interests and unlock contacts. See seetharamakalyana.in/pricing for current details."],
     ["Is it safe to share my number on a matrimony site?", "Share it only when you are comfortable with a match and their family. Talk on the site first, involve your family, meet in a public place, and never send money or OTPs to anyone you met online."],
   ],
+  "matrimony-sites-in-india-how-to-choose": [
+    ["Which matrimony site is best?", "No single site is best for every family. Choose one with enough profiles from your community and language, a clear price for unlocking contacts, renewal terms you understand, and an honest explanation of what its verification checks."],
+    ["Are free matrimony sites safe?", "They can be, but free sites usually need more screening from your side. Whatever you use, verify details with the family yourself, video call early, meet in public with family, and never send money or share OTPs with anyone you met online."],
+    ["Is matrimony free?", "On most sites, including Seetha Rama Kalyana, registering, creating a profile and browsing are free. Sending interests or unlocking contact details usually needs a paid plan."],
+    ["How much does a matrimony site cost?", "Prices vary widely by site, plan length and features. Seetha Rama Kalyana membership is ₹351 a year, with 36 interest credits for paid members; see https://www.seetharamakalyana.in/pricing for current details."],
+    ["What does a verified badge mean?", "It depends on the site, so read what each one checks. On Seetha Rama Kalyana, it means the member’s email and mobile number were confirmed by OTP. It does not confirm identity, age, marital status, caste, income or photos."],
+  ],
 };

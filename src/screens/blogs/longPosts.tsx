@@ -343,6 +343,12 @@ export const LONG_POSTS: Record<string, LongPost> = {
         ],
       },
       {
+        heading: "Choosing a safer matrimony site",
+        blocks: [
+          <>Safety starts with the site you pick: check what its verification covers, who can see your number and what its renewal terms are. Our guide to <A to="/blog/matrimony-sites-in-india-how-to-choose">matrimony sites in India and how to choose one</A> has a 7-point checklist to use before you pay.</>,
+        ],
+      },
+      {
         heading: "How Seetha Rama Kalyana protects members",
         blocks: [
           "Members sign up with OTP-verified phone numbers, and phone numbers are shared only after both families agree to take a match forward, so strangers cannot simply collect contact details. There are no agents and no sales calls, and we will never ask you for an OTP or PIN. If a profile looks suspicious, write to our support team and we will look into it.",
