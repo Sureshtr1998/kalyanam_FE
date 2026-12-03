@@ -44,6 +44,8 @@ export interface OpsAction {
   createdAt: string;
   updatedAt: string;
   decidedBy?: string;
+  /** What the card acts on, e.g. { kind: "post", id } for an organic post's steps. */
+  ref?: { kind?: string; id?: string };
 }
 
 export interface AccountDay {

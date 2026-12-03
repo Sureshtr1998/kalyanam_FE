@@ -154,6 +154,16 @@ export const CalendarView = () => {
     status: string;
     open: () => void;
   };
+  // A post and the agent's steps for it (schedule, Instagram, story) are one row: the post's, which
+  // shows the picture (3 Dec 2026: the step's row opened without an image). Its status is the step's
+  // while one is pending, so a drawn post waiting for its time reads "Scheduled".
+  const postIds = new Set((data?.posts ?? []).map((p) => p._id));
+  const isPostStep = (a: PreviewAction) => (a.ref?.kind === "post" || a.ref?.kind === "post-ig") && !!a.ref.id && postIds.has(a.ref.id);
+  const pendingStep = new Map(
+    (data?.actions ?? [])
+      .filter((a) => isPostStep(a) && ["scheduled", "running", "needs_you", "shadow"].includes(a.status))
+      .map((a) => [a.ref!.id!, a.status]),
+  );
   const entries: Entry[] = [
     ...(data?.posts ?? [])
       .filter((p) => istDay(p.publishAt) === selected)
@@ -161,12 +171,12 @@ export const CalendarView = () => {
         key: p._id,
         at: p.publishAt,
         module: "organic" as ModuleId,
-        title: `${p.language} post: ${p.topic}`,
-        status: p.status,
+        title: `${p.language} ${p.kind === "story" ? "story" : p.kind === "safety" ? "safety post" : "post"}: ${p.topic}`,
+        status: p.status === "cancelled" || p.status === "published" ? p.status : pendingStep.get(p._id) ?? p.status,
         open: () => setOpen({ kind: "post", post: p }),
       })),
     ...(data?.actions ?? [])
-      .filter((a) => a.runAt && istDay(a.runAt) === selected)
+      .filter((a) => a.runAt && istDay(a.runAt) === selected && !isPostStep(a))
       .map((a) => ({
         key: a._id,
         at: a.runAt!,
@@ -177,7 +187,7 @@ export const CalendarView = () => {
       })),
   ];
   const upcoming = (e: Entry) =>
-    ["scheduled", "running", "shadow", "needs_you", "design"].includes(
+    ["scheduled", "running", "shadow", "needs_you", "design", "planned"].includes(
       e.status,
     );
   const byTime = (x: Entry, y: Entry) => Date.parse(x.at) - Date.parse(y.at);

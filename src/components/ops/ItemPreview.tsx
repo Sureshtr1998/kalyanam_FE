@@ -42,6 +42,8 @@ export interface CalendarPost {
   imageUrl: string;
   status: string;
   platforms?: string[];
+  /** "post" (7:30 pm), "safety" (12:30 pm) or "story" (8:30 am). */
+  kind?: string;
 }
 
 interface Creative {
@@ -217,6 +219,34 @@ const Frame = ({
   );
 };
 
+/** Cancel for one of the agent's posts that hasn't gone out (also takes it off Facebook). */
+const CancelPost = ({ p, onClose, onChanged }: { p: CalendarPost; onClose: () => void; onChanged: () => void }) => {
+  const [busy, setBusy] = useState(false);
+  if (["published", "cancelled"].includes(p.status) || Date.parse(p.publishAt) <= Date.now()) return null;
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className="mr-auto text-muted-foreground"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await post(`/manage/ops/posts/${p._id}/cancel`);
+          onChanged();
+          onClose();
+        } catch {
+          /* toast shown */
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? <Loader2 className="animate-spin" /> : <X />} Cancel this
+    </Button>
+  );
+};
+
 /** What a scheduled or done item will look like. */
 export const PreviewDialog = ({ item, onClose, onChanged }: { item: { kind: "post"; post: CalendarPost } | { kind: "action"; action: PreviewAction } | null; onClose: () => void; onChanged: () => void }) => {
   if (!item) return null;
@@ -228,6 +258,7 @@ export const PreviewDialog = ({ item, onClose, onChanged }: { item: { kind: "pos
           title={`${item.post.language} post`}
           meta={`${when(item.post.publishAt)} · ${(item.post.platforms ?? ["facebook"]).map((x) => (x === "instagram" ? "Instagram" : "Facebook")).join(" & ")}`}
           status={item.post.status}
+          footer={<CancelPost p={item.post} onClose={onClose} onChanged={onChanged} />}
         >
           <PostMock p={item.post} />
         </Frame>
