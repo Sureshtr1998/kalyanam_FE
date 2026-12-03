@@ -55,7 +55,59 @@ interface Creative {
   audience?: string;
 }
 
-export type PreviewAction = OpsAction & { creatives?: Creative[]; mail?: MemberMail };
+/** The comment behind a comment card: who wrote what, where and when. */
+export interface CardComment {
+  platform: string;
+  author: string | null;
+  text: string;
+  at: string | null;
+  category: string | null;
+  status: string | null;
+  language: string | null;
+  url: string | null;
+}
+
+export type PreviewAction = OpsAction & { creatives?: Creative[]; mail?: MemberMail; comment?: CardComment };
+
+const COMMENT_LABEL: Record<string, { label: string; cls: string }> = {
+  hate: { label: "Hate", cls: "bg-destructive/10 text-destructive" },
+  spam: { label: "Spam", cls: "bg-gold/20 text-gold-foreground" },
+  question: { label: "Question", cls: "bg-chart-4/15 text-chart-4" },
+  praise: { label: "Praise", cls: "bg-success/15 text-success" },
+};
+
+/** A comment as it looked on Facebook or Instagram (owner, 4 Dec 2026: see what hidden comments said). */
+const CommentMock = ({ c }: { c: CardComment }) => {
+  const tag = c.category ? COMMENT_LABEL[c.category] : null;
+  const where = c.platform === "instagram" ? "Instagram" : "Facebook";
+  const name = c.author || "Someone";
+  return (
+    <div className="space-y-2">
+      <div className="flex items-start gap-2.5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+          {name.trim().charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="rounded-2xl rounded-tl-sm bg-muted px-3.5 py-2.5">
+            <p className="text-sm font-semibold">{name}</p>
+            <p className="break-words text-sm whitespace-pre-wrap">{c.text || "(no text)"}</p>
+          </div>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs text-muted-foreground">
+            <span>{where}{c.at ? ` · ${when(c.at)}` : ""}</span>
+            {tag && <span className={cn("rounded-full px-2 py-0.5 font-semibold", tag.cls)}>{tag.label}</span>}
+            {c.status === "hidden" && <span>Hidden from others</span>}
+            {c.status === "deleted" && <span>Deleted</span>}
+            {c.url && (
+              <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-primary hover:underline">
+                Open the post <ArrowUpRight className="size-3" />
+              </a>
+            )}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 /** Each area's icon and colours (only the four the owner follows get a strong colour). */
 const AREA: Record<string, { icon: typeof Megaphone; label: string; tint: string }> = {
@@ -385,6 +437,7 @@ const ActionPreview = ({ action: a, onClose, onChanged }: { action: PreviewActio
       )}
 
       {a.mail && <TheirMail mail={a.mail} />}
+      {a.comment && <CommentMock c={a.comment} />}
 
       {field &&
         (editing ? (
@@ -406,9 +459,9 @@ const ActionPreview = ({ action: a, onClose, onChanged }: { action: PreviewActio
           </div>
         ) : (
           text && (
-            <div className={cn("rounded-2xl border border-primary/20 bg-primary/[0.04] p-4", a.mail && "ml-6 rounded-tr-sm")}>
+            <div className={cn("rounded-2xl border border-primary/20 bg-primary/[0.04] p-4", (a.mail || a.comment) && "ml-6 rounded-tr-sm")}>
               <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-primary">
-                <Send className="size-3.5" /> {a.mail ? "Our reply" : "Message"}
+                <Send className="size-3.5" /> {a.mail || a.comment ? "Our reply" : "Message"}
                 {a.payload?.to ? <span className="font-normal text-muted-foreground">· to {a.payload.to}</span> : null}
               </p>
               <p className="text-sm whitespace-pre-wrap">{text}</p>
@@ -416,7 +469,8 @@ const ActionPreview = ({ action: a, onClose, onChanged }: { action: PreviewActio
           )
         ))}
 
-      {!a.creatives?.length && !urls.length && !text && !a.mail && <p className="rounded-2xl bg-muted/50 p-4 text-sm text-muted-foreground">{a.effect || a.reason}</p>}
+      {a.comment && !text && <p className="rounded-2xl bg-muted/50 p-3 text-xs text-muted-foreground">{a.effect}</p>}
+      {!a.creatives?.length && !urls.length && !text && !a.mail && !a.comment && <p className="rounded-2xl bg-muted/50 p-4 text-sm text-muted-foreground">{a.effect || a.reason}</p>}
       {a.status === "failed" && a.error && <p className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive">{a.error}</p>}
     </Frame>
   );
