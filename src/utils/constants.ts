@@ -358,6 +358,7 @@ export const gothraOptions = [
         "Dhananjaya",
         "Garga",
         "Gautama",
+        "Grendhasila",
         "Harita",
         "Jamadagni",
         "Kanva",
@@ -541,11 +542,11 @@ export const SITE_NAME = "Seetha Rama Kalyana"
  * "Seetha Rama", so each spelling must appear on the page itself to be matched.
  */
 export const BRAND_SPELLINGS = [
-  "Seetharama Kalyana",
-  "Sita Rama Kalyana",
-  "Sitarama Kalyana",
-  "Seetha Rama Kalyanam",
-  "Seetharama Kalyanam",
+    "Seetharama Kalyana",
+    "Sita Rama Kalyana",
+    "Sitarama Kalyana",
+    "Seetha Rama Kalyanam",
+    "Seetharama Kalyanam",
 ]
 /** Brand primary (matches --primary and the PWA theme colour). */
 export const BRAND_COLOR = "#c2410c"
@@ -556,8 +557,8 @@ export const SUPPORT_EMAIL = 'contactus@seetharamakalyana.in'
  * schema.org sameAs, which helps Google and AI assistants tie them to this site.
  */
 export const SOCIAL_PROFILES: string[] = [
-  "https://www.facebook.com/seetharamakalyana.in",
-  "https://www.instagram.com/seetharamakalyanamat/",
+    "https://www.facebook.com/seetharamakalyana.in",
+    "https://www.instagram.com/seetharamakalyanamat/",
 ]
 
 // Prices come from the server at runtime (GET /pricing, see src/lib/pricing.ts):
