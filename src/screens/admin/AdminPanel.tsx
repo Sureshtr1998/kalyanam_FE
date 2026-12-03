@@ -33,7 +33,6 @@ import { ConfirmButton } from "@/components/staff/MemberSheet";
 import { inr, type BrokerInfo, type Summary } from "@/components/staff/staffTypes";
 import { Stat } from "@/components/staff/StaffStats";
 import { PricingLevels } from "@/components/staff/PricingLevels";
-import { AutoVerifySetting } from "@/components/staff/AutoVerifySetting";
 import { MemberReferrals } from "@/components/staff/MemberReferrals";
 import { AdSpend } from "@/components/staff/AdSpend";
 import { Backups } from "@/components/staff/Backups";
@@ -433,7 +432,6 @@ const AdminPanel = () => {
               <Button size="xs" variant="ghost" onClick={() => setReferralFilter(undefined)}>Show everyone</Button>
             </div>
           )}
-          <AutoVerifySetting onChanged={loadSummary} />
           <MemberManager kind="admin" referralId={referralFilter} onChanged={loadSummary} />
         </TabsContent>
         <TabsContent value="partners" className="space-y-8">
