@@ -249,7 +249,7 @@ export const blogPosts: BlogPost[] = [
     id: 6,
     title: "5 Red Flags to Watch for When Searching for a Partner Online",
     slug: "online-matrimony-safety-guide",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-07",
     keywords:
       "matrimony safety tips, verify matrimony profile, avoid matrimony fraud, safe online dating India, secure matrimony search",
     summary:
@@ -1270,7 +1270,7 @@ export const blogPosts: BlogPost[] = [
     title: "Matrimony Sites in India: How to Choose the Right One",
     slug: "matrimony-sites-in-india-how-to-choose",
     publishedAt: "2026-11-30",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-07",
     keywords:
       "matrimony sites in india, best matrimony site, matrimony meaning, what is matrimony app, is matrimony free, matrimony without registration, free vs paid matrimony, matrimony site cost",
     summary:
@@ -1278,6 +1278,22 @@ export const blogPosts: BlogPost[] = [
     category: "Tips",
     readTime: "7 min read",
     imageUrl: genUrl,
+    // Long content lives in guidePosts.tsx.
+    fullContent: [],
+  },
+  {
+    id: 51,
+    title: "Matrimony Meaning in Hindi and English",
+    slug: "matrimony-meaning-in-hindi-and-english",
+    publishedAt: "2026-12-07",
+    updatedAt: "2026-12-07",
+    keywords:
+      "matrimony meaning, matrimony meaning in hindi, matrimony ka matlab, matrimonial meaning, matrimony meaning in english, matrimony vs marriage, matrimony site meaning, is matrimony free",
+    summary:
+      "Matrimony means marriage; in Hindi विवाह or शादी. What matrimony vs marriage means, what a matrimonial site is, and whether matrimony is free.",
+    category: "Tips",
+    readTime: "6 min read",
+    imageUrl: traditionalUrl,
     // Long content lives in guidePosts.tsx.
     fullContent: [],
   },

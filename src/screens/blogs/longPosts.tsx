@@ -346,6 +346,7 @@ export const LONG_POSTS: Record<string, LongPost> = {
         heading: "Choosing a safer matrimony site",
         blocks: [
           <>Safety starts with the site you pick: check what its verification covers, who can see your number and what its renewal terms are. Our guide to <A to="/blog/matrimony-sites-in-india-how-to-choose">matrimony sites in India and how to choose one</A> has a 7-point checklist to use before you pay.</>,
+          <>New to the terms? Our explainer on the <A to="/blog/matrimony-meaning-in-hindi-and-english">matrimony meaning in Hindi and English</A> covers what a matrimonial site is and what a verified badge does and does not confirm.</>,
         ],
       },
       {
