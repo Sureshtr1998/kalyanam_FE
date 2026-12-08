@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, Clock, Eye, Lightbulb, Loader2, Pause, Pencil, Play, X, AlertTriangle, Info, CircleCheck, CircleX, Sparkles, Undo2 } from "lucide-react";
+import { Check, Clock, Eye, Lightbulb, Loader2, Pause, Pencil, Play, X, AlertTriangle, Info, CircleCheck, CircleX, Sparkles, Undo2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -294,6 +294,18 @@ export const ActionCard = ({ action: raw, onChanged, compact }: { action: OpsAct
           ) : !isRefund ? (
             <Button size="sm" disabled={!!busy} onClick={() => run("run", () => post(`/manage/ops/actions/${action._id}/run`))}>
               {busy === "run" ? <Loader2 className="animate-spin" /> : <Play />} {action.status === "needs_you" ? "Approve & run" : "Run now"}
+            </Button>
+          ) : field && !editing ? (
+            // Sends the card's mail without a refund here: no payment on the card, or refunded in Razorpay (8 Dec 2026).
+            <Button
+              size="sm"
+              disabled={!!busy || action.status === "shadow" || text.trim().length < 5}
+              onClick={() =>
+                window.confirm("Send this mail now and close the card? To refund through this card, press Refund instead: it sends the mail for you.") &&
+                run("run", () => post(`/manage/ops/actions/${action._id}/run`))
+              }
+            >
+              {busy === "run" ? <Loader2 className="animate-spin" /> : <Send />} Send now
             </Button>
           ) : null}
           {field && !editing && (
