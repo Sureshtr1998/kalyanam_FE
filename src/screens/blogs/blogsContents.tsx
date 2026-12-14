@@ -1168,7 +1168,7 @@ export const blogPosts: BlogPost[] = [
     id: 45,
     title: "Marriage Bureau vs. Matrimony Apps: Which One is Right for You?",
     slug: "marriage-bureau-vs-matrimony-apps",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-14",
     keywords:
       "marriage bureau near me, online matrimony vs traditional, finding match through agent, modern matrimonial services",
     summary:
@@ -1270,7 +1270,7 @@ export const blogPosts: BlogPost[] = [
     title: "Matrimony Sites in India: How to Choose the Right One",
     slug: "matrimony-sites-in-india-how-to-choose",
     publishedAt: "2026-11-30",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-14",
     keywords:
       "matrimony sites in india, best matrimony site, matrimony meaning, what is matrimony app, is matrimony free, matrimony without registration, free vs paid matrimony, matrimony site cost",
     summary:
@@ -1278,6 +1278,22 @@ export const blogPosts: BlogPost[] = [
     category: "Tips",
     readTime: "7 min read",
     imageUrl: genUrl,
+    // Long content lives in guidePosts.tsx.
+    fullContent: [],
+  },
+  {
+    id: 51,
+    title: "Matrimony Meaning in Hindi and English",
+    slug: "matrimony-meaning-in-hindi-and-english",
+    publishedAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+    keywords:
+      "matrimony meaning, matrimony meaning in hindi, matrimony meaning in english, matrimonial meaning, what is matrimony, matrimony app meaning, matrimony site, vivah, shaadi",
+    summary:
+      "Matrimony means marriage or the state of being married. In Hindi it is विवाह or शादी; today it also means a site or app that helps families find a partner.",
+    category: "Tips",
+    readTime: "6 min read",
+    imageUrl: traditionalUrl,
     // Long content lives in guidePosts.tsx.
     fullContent: [],
   },

@@ -135,4 +135,10 @@ export const POST_FAQS: Record<string, [question: string, answer: string][]> = {
     ["How much does a matrimony site cost?", "Prices vary widely by site, plan length and features. Seetha Rama Kalyana membership is ₹351 a year, with 36 interest credits for paid members; see https://www.seetharamakalyana.in/pricing for current details."],
     ["What does a verified badge mean?", "It depends on the site, so read what each one checks. On Seetha Rama Kalyana, it means the member’s email and mobile number were confirmed by OTP. It does not confirm identity, age, marital status, caste, income or photos."],
   ],
+  "matrimony-meaning-in-hindi-and-english": [
+    ["What is the meaning of matrimony?", "Matrimony means marriage, or the state of being married. It is a slightly formal English word, often heard in the phrase “holy matrimony”. In India it is also used as short for a matrimony site or app."],
+    ["What is matrimony meaning in Hindi?", "In Hindi, matrimony means विवाह (vivah) or शादी (shaadi), both meaning marriage. The adjective “matrimonial” is वैवाहिक (vaivahik), as in वैवाहिक जीवन, married life."],
+    ["What is a matrimony app?", "A matrimony app is an online service, on a phone or website, where individuals or their families create profiles to find a marriage partner. You search with filters such as community, language and location, send interests, and talk once both sides agree."],
+    ["Is matrimony free?", "It depends on the site. Many let you register, create a profile and browse for free, while sending interests or unlocking contacts usually needs a paid plan, and what each plan includes varies. For Seetha Rama Kalyana’s price, see https://www.seetharamakalyana.in/pricing."],
+  ],
 };

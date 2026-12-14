@@ -365,6 +365,7 @@ export const GUIDE_POSTS: Record<string, LongPost> = {
           },
           <>Looking for a Tamil family match? See <A to="/blog/how-to-choose-tamil-matrimony-site">how to choose a Tamil matrimony site</A>.</>,
           <>Comparing matrimony sites more widely? Our guide to <A to="/blog/matrimony-sites-in-india-how-to-choose">matrimony sites in India and how to choose one</A> covers free vs paid plans and a checklist before you pay.</>,
+          <>New to the word itself? See <A to="/blog/matrimony-meaning-in-hindi-and-english">matrimony meaning in Hindi and English</A>.</>,
         ],
       },
       {
@@ -1063,6 +1064,7 @@ export const GUIDE_POSTS: Record<string, LongPost> = {
         blocks: [
           "Matrimony simply means marriage. A matrimony site, or matrimonial site, is an online service where families and individuals create profiles to find a marriage partner, usually with filters for community, language, location, education and horoscope details.",
           "A matrimony app is the same service on a phone. Most sites have both a website and an app, and the profiles are usually shared between them, so the choice is about convenience rather than a different pool of matches.",
+          <>For the full meaning, including the Hindi words विवाह and शादी, see <A to="/blog/matrimony-meaning-in-hindi-and-english">matrimony meaning in Hindi and English</A>.</>,
         ],
       },
       {
@@ -1144,6 +1146,104 @@ export const GUIDE_POSTS: Record<string, LongPost> = {
             ],
           },
           <>See the <A to="/pricing">pricing page</A> for current details.</>,
+        ],
+      },
+    ],
+  },
+
+  "matrimony-meaning-in-hindi-and-english": {
+    readTime: "6 min read",
+    answer:
+      "In English, matrimony means marriage, or the state of being married. In Hindi it is विवाह (vivah) or शादी (shaadi). Today people also use “matrimony” as short for a matrimony site or app: an online service that helps families find a marriage partner.",
+    keyFacts: [
+      "Matrimony (noun) means marriage or married life; “holy matrimony” is the formal phrase used at weddings.",
+      "In Hindi: विवाह (vivah) or शादी (shaadi) for marriage, and वैवाहिक (vaivahik) for “matrimonial”.",
+      "Matrimonial is the adjective: a matrimonial site, matrimonial ad or matrimonial profile.",
+      "A matrimony site or app lets families create profiles, search with filters and send interests to possible matches.",
+      "On most sites, registering and browsing are free; contacting families usually needs a paid plan.",
+    ],
+    fullContent: [
+      "“Matrimony” is a word most Indian families see every day, on newspaper ads, TV commercials and app stores, but it is used in two ways. In the dictionary, it simply means marriage. In everyday Indian use, it has also come to mean the services that help families arrange one.",
+      "This guide explains the meaning of matrimony in English and Hindi, the difference between matrimony and matrimonial, what a matrimony app or site actually does, and what is free and what is paid.",
+    ],
+    sections: [
+      {
+        heading: "What is the meaning of matrimony?",
+        blocks: [
+          "Matrimony is a noun that means marriage, or the state of being married. It comes from the Latin word matrimonium, and in English it is a slightly formal word. You will most often hear it in the phrase “joined in holy matrimony”, which is used at weddings.",
+          {
+            list: [
+              <><strong>Example:</strong> “They were united in matrimony last spring.”</>,
+              <><strong>Example:</strong> “Both families wanted a long and happy matrimony for the couple.”</>,
+            ],
+          },
+          "In ordinary conversation, people more often say “marriage”. “Matrimony” tends to appear in formal writing, legal language and, in India, in the names of matchmaking services.",
+        ],
+      },
+      {
+        heading: "What is matrimony meaning in Hindi?",
+        blocks: [
+          "In Hindi, matrimony is usually translated as विवाह (vivah) or शादी (shaadi). Both mean marriage. विवाह is the more formal and traditional word, used for the wedding rites and in religious and legal contexts; शादी is the everyday word most families use.",
+          {
+            list: [
+              <><strong>विवाह (vivah):</strong> marriage, especially the sacred ceremony. Example: हिंदू विवाह में सप्तपदी एक महत्वपूर्ण रस्म है। (Saptapadi is an important ritual in a Hindu marriage.)</>,
+              <><strong>शादी (shaadi):</strong> marriage or wedding, in everyday speech. Example: उनकी शादी अगले महीने है। (Their wedding is next month.)</>,
+              <><strong>वैवाहिक (vaivahik):</strong> the Hindi word for “matrimonial”, meaning “related to marriage”, as in वैवाहिक जीवन (married life) or वैवाहिक विज्ञापन (matrimonial ad).</>,
+            ],
+          },
+          <>A short line that sums it up: <strong>मैट्रिमोनी का अर्थ है विवाह या शादी।</strong> (Matrimony means vivah or shaadi.) Families looking for a match in Hindi can browse our <A to="/languages/hindi-matrimony">Hindi matrimony page</A>.</>,
+        ],
+      },
+      {
+        heading: "Matrimony vs matrimonial vs matrimonial site: what is the difference?",
+        blocks: [
+          {
+            list: [
+              <><strong>Matrimony</strong> is the noun: marriage itself. “Matrimony is a lifelong commitment.”</>,
+              <><strong>Matrimonial</strong> is the adjective: anything related to marriage. “Matrimonial ads”, “a matrimonial dispute”, “matrimonial plans”.</>,
+              <><strong>Matrimonial site</strong> (also matrimony site, matrimony app or matrimonial website) is an online service for finding a marriage partner.</>,
+            ],
+          },
+          "In India, people often use the words loosely. “Which matrimony do you use?” usually means “which matrimony site or app are you on?”. Newspaper matrimonial columns, where families placed short ads describing a bride or groom, were the forerunner of today’s matrimony sites.",
+        ],
+      },
+      {
+        heading: "What is a matrimony app or site and how does it work?",
+        blocks: [
+          "A matrimony site or app is an online service where individuals, or their parents on their behalf, create a profile to find a marriage partner. Unlike dating apps, the stated purpose is marriage, and families are usually involved from the start.",
+          "Most matrimony sites work in a similar way:",
+          {
+            list: [
+              <><strong>Profile:</strong> you add details such as age, education, work, family, community, language, location and, if your family follows it, horoscope details.</>,
+              <><strong>Search and filters:</strong> you look for profiles by community, language, city, age, education and other preferences.</>,
+              <><strong>Interests:</strong> when a profile looks suitable, you send an interest. The other family can accept or decline.</>,
+              <><strong>Contact:</strong> depending on the site, contact details are shared after an interest is accepted, or are available to paid members.</>,
+              <><strong>Family conversations:</strong> after that, families talk, match horoscopes if they wish, and meet.</>,
+            ],
+          },
+          <>Matrimony sites are one option among several; many families also use marriage bureaus or relatives. Our comparison of a <A to="/blog/marriage-bureau-vs-matrimony-apps">marriage bureau vs matrimony apps</A> explains the trade-offs, and our guide to <A to="/blog/matrimony-sites-in-india-how-to-choose">matrimony sites in India and how to choose one</A> lists what to check before you sign up. Tamil families can also read <A to="/blog/how-to-choose-tamil-matrimony-site">how to choose a Tamil matrimony site</A>.</>,
+          <>Whatever site you use, check details with the family yourself and never send money to anyone you met online. Our <A to="/blog/online-matrimony-safety-guide">online matrimony safety guide</A> lists the warning signs.</>,
+        ],
+      },
+      {
+        heading: "Is matrimony free?",
+        blocks: [
+          "On many matrimony sites, registering, creating a profile and browsing profiles are free. That lets you see whether a site has families from your community before you spend anything.",
+          "What is usually paid is contact: sending interests, seeing phone numbers or messaging often needs a paid plan. Prices, plan lengths and what each plan includes vary from site to site, so read the details, including whether a plan renews automatically, before you pay.",
+          <>On Seetha Rama Kalyana, registering and browsing are free, and membership is ₹351 a year. See our <A to="/pricing">pricing page</A> for what it includes.</>,
+        ],
+      },
+      {
+        heading: "How do I start on a matrimony site?",
+        blocks: [
+          {
+            list: [
+              <><strong>Register:</strong> sign up with your email and mobile number. On Seetha Rama Kalyana, both are confirmed by OTP.</>,
+              <><strong>Complete your profile:</strong> fill in every section honestly, add clear recent photos, and write partner preferences that reflect what really matters to your family.</>,
+              <><strong>Send interests:</strong> shortlist profiles that fit and send interests. Reply to interests you receive within a few days, even if the answer is no.</>,
+            ],
+          },
+          <>Browse profiles by language on our <A to="/languages">languages page</A>, or start with <A to="/languages/hindi-matrimony">Hindi matrimony</A>.</>,
         ],
       },
     ],
